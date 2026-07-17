@@ -1,0 +1,77 @@
+# OpenMGCS Engineering Review Report
+
+Review date: 17 July 2026  
+Scope: source snapshot supplied in `openmgcs/` (no Git metadata was present)
+
+## Executive assessment
+
+The MVP has a sound conceptual decomposition: evidence sufficiency, deterministic admissibility, pluggable grading, recommendation, explanation, confidence, and audit. The review raised it toward a public scientific-software baseline without redesigning the product. The most important corrections are concurrency isolation, typed API input, canonical unit/range validation, scenario-aware evidence handling, correct mandatory-rule actions, responsive evidence and Knowledge Base layouts, deployment hardening, and documentation/CI.
+
+The repository remains a research demonstrator. The supplied source contains no associated paper or DOI-resolved methodology specification, and the Bayesian priors/likelihoods are labelled research-demo defaults in code. Therefore this review can verify internal consistency with the implemented seven-stage MGCS workflow, but cannot claim independent equivalence to an absent paper. That verification must be completed before a scientific v1.0 release.
+
+## Modifications and rationale
+
+### Decision core and methodology
+
+- Added a canonical indicator catalog with names, units, types, categorical domains, and defensible input bounds. This prevents `%`, `mm`, minutes, and `W/m²K` from becoming ambiguous presentation strings.
+- Added model-level evidence validation and canonicalized legacy thermal aliases (`W/m2K`, `W/m^2K`). Invalid units, values, and categorical observations now fail before rule or Bayesian processing.
+- Corrected the admissibility engine to honor `failure_action`. Previously every failed mandatory rule became inadmissible, even profiles explicitly declaring `conditional` or `flag_warning`.
+- Corrected evidence-sufficiency accounting so inadequate reliability and disallowed inferred/estimated sources increment missing counts and expose an explanatory status.
+- Preserved the methodology boundary: prohibited conditions and mandatory admissibility precede Bayesian grading; insufficient/inadmissible cases do not receive a posterior grade.
+- Removed unused `numpy` and multipart dependencies. The current implementation uses the standard library for Bayesian calculations and accepts JSON only.
+
+### API and persistence
+
+- Replaced the untyped `dict` assessment body with a Pydantic `AssessmentRequest`. The OpenAPI contract now describes required data and returns consistent 422 validation errors.
+- Rejected duplicate active feature records and duplicate scenario IDs, eliminating order-dependent evidence overwrites and duplicate persistence keys.
+- Added `GET /features` so clients and researchers can inspect the canonical indicator contract.
+- Instantiated one pipeline per scenario execution. The previous process-global pipeline mutated `step_records`, creating a race in concurrent requests and possible audit contamination.
+- Hardened health reporting: it tests the database, exposes status rather than a host filesystem path, and includes the API version.
+- Disabled credentialed CORS when wildcard origins are used. Production documentation now requires an exact origin.
+- Retained SQLite for MVP compatibility, while documenting its single-instance constraint and PostgreSQL migration boundary.
+
+### Frontend and UX
+
+- Corrected fire-resistance, carbonation, crack-width, and dimensional-deviation domains and used the canonical `W/m²K` typography.
+- Added the crack-width indicator required by scenario rules; previously users could not supply evidence used by the external-wall methodology.
+- Removed universal “required” enforcement from the evidence step. Required evidence differs by scenario; blocking users before scenario selection contradicted the backend methodology. The pipeline now reports scenario-specific insufficiency.
+- Added finite-number validation and retained zero as a legitimate measured value.
+- Improved component ID guidance and normalization, evidence-grid reflow, page gutters, mobile navigation semantics, and narrow-screen heading/action wrapping.
+- Fixed Knowledge Base rendering by replacing overflow-prone JSON `<pre>` content with semantic wrapping data, adding horizontal containment to tables, reflowing tabs/cards, and adding an accessible search label.
+- Removed the unsupported timber scenario from the Knowledge Base. The backend and component model implement precast concrete panels only.
+- Removed obsolete Vite starter CSS and the production source-inspection plugin; renamed the package from `my-app`.
+
+### Docker, Render, GitHub, and CI/CD
+
+- Removed the obsolete Compose schema version and made frontend startup wait for backend health.
+- Added explicit local CORS configuration.
+- Changed the backend container to a non-root user, omitted tests from the runtime image, added a health check, and enabled trusted proxy-header handling for managed hosting.
+- Added a canonical root Render Blueprint with `backend` root directory, health check, persistent disk, pinned Python line, and externally supplied CORS value. The older backend-local file is retained only for compatibility and should not be treated as canonical.
+- Added a repository `.gitignore` covering secrets, databases, caches, environments, build output, and logs.
+- Added GitHub Actions jobs for backend tests, frontend lint/build, and Docker Compose builds with read-only default permissions.
+
+### Documentation
+
+- Added architecture, deployment, repository-structure, and roadmap diagrams in Mermaid, keeping them diffable and renderable by GitHub.
+- Added dedicated API conventions, deployment constraints, release verification, and a v0.5-to-v3.0 roadmap.
+- Updated the root documentation pointers and corrected the distinction between the frontend `/api` proxy path and a direct backend origin.
+
+## Remaining risks and recommendations
+
+1. Obtain the associated paper, citation metadata, and any calibration dataset; create traceability from each rule, prior, likelihood, confidence weight, and recommendation mapping to a paper section or cited source.
+2. Add a formal schema and lint command for scenario YAML. Several regulatory statements are dated illustrative defaults and need jurisdiction/version review.
+3. Move Bayesian parameters from Python constants to versioned, validated parameter artifacts with calibration metrics and a model card. Naive conditional independence can over-concentrate posteriors.
+4. Add API versioning, migrations, immutable assessment revisions, and PostgreSQL before multi-instance deployment.
+5. Add frontend component tests and end-to-end accessibility tests. The current CI validates types, lint, build, backend behavior, and container construction but not browser interactions.
+6. Add security policy, code of conduct, issue/PR templates, dependency updates, SBOM/container scanning, release signing, and a reproducibility archive before broad public launch.
+
+## Acceptance criteria status
+
+- Existing MVP retained: yes.
+- Functional redesign avoided: yes.
+- Indicator/form/validation/typography/responsive defects addressed: yes, within implemented component scope.
+- Backend/API/Docker reviewed and hardened: yes.
+- Architecture, deployment, repository diagrams and roadmap: delivered in `docs/`.
+- GitHub/Render/future CI preparation: delivered; live deployment was not performed.
+- Full paper equivalence: pending paper availability and traceability review; no unsupported claim is made.
+

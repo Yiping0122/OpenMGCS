@@ -1,0 +1,238 @@
+# =============================================================================
+# MRDP Scenario Configuration — Internal Non-Load-Bearing Wall
+# =============================================================================
+# Component Type: precast_concrete_wall_panel
+# Description:    Reuse as an internal partition wall that does not carry
+#                structural loads. This is the least structurally demanding
+#                scenario, with lower thresholds for residual capacity and
+#                connection integrity. Fire resistance remains critical.
+# =============================================================================
+# AUTHORITY STATUS: RESEARCH DEMO — ILLUSTRATIVE DEFAULTS
+# =============================================================================
+
+scenario_id: internal_non_loadbearing_wall
+scenario_display_name: "Internal Non-Load-Bearing Wall"
+component_type: precast_concrete_wall_panel
+
+scenario_description: >
+  Reuse as an internal non-load-bearing partition or dividing wall.
+  The panel does not carry superimposed structural loads but must
+  provide fire separation, acoustic separation (if required), and
+  a suitable substrate for finishes. This scenario has the lowest
+  structural thresholds of all in-situ reuse options.
+
+metadata:
+  version: "1.0.0"
+  effective_date: "2025-01-01"
+  supersedes: null
+  status: active
+  jurisdiction: "UK"
+  source: "EN 1992-1-1, Approved Document B, project-specific"
+  source_url: null
+  author: "MRDP Core Team"
+  review_date: "2025-07-01"
+  evidence_level: research_demo
+  authority_status: research_demo
+  notes: >
+    Illustrative defaults for MVP research demonstrator.
+    NOT AUTHORITATIVE. This scenario has the lowest structural
+    demand of all four scenarios. Residual capacity threshold
+    assumes the panel need only support self-weight. Fire
+    resistance threshold assumes residential >18m; may be
+    reduced to 30 min for lower-rise per Approved Document B.
+    Surface damage threshold is more permissive than structural
+    scenarios because finishes can conceal minor defects.
+
+functional_requirements:
+  - requirement_id: "FR-INLB-001"
+    category: fire_safety
+    description: "Minimum fire resistance for internal separating walls."
+    rationale: "Approved Document B for internal non-load-bearing walls."
+  - requirement_id: "FR-INLB-002"
+    category: structural
+    description: "Self-weight support only; no superimposed loads."
+    rationale: "Non-load-bearing function eliminates floor/roof load requirements."
+  - requirement_id: "FR-INLB-003"
+    category: health_safety
+    description: "No hazardous materials may be present."
+    rationale: "COSHH and Control of Asbestos Regulations."
+  - requirement_id: "FR-INLB-004"
+    category: aesthetic
+    description: "Surface condition must accept applied finishes."
+    rationale: "Plasterboard, wet plaster, or other finishes require adequate substrate."
+
+mandatory_rules:
+  # --- Safety-Critical Rules ---
+  - rule_id: "R-0040"
+    feature_id: fire_resistance
+    operator: ">="
+    threshold: 30
+    threshold_configurable: true
+    unit: "min"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Fire resistance ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for internal non-load-bearing wall.
+    rationale: >
+      Approved Document B requires minimum 30 min for internal
+      non-load-bearing walls (NHBC standards). Some jurisdictions
+      may require 60 min; verify against local regulations.
+
+  - rule_id: "R-0041"
+    feature_id: hazardous_material_status
+    operator: "=="
+    threshold: "not_detected"
+    threshold_configurable: false
+    unit: null
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Hazardous materials detected or unknown. Reuse as internal
+      non-load-bearing wall is inadmissible without clearance.
+    rationale: "Non-configurable regulatory requirement."
+
+  # --- Performance-Critical Rules ---
+  - rule_id: "R-0042"
+    feature_id: residual_capacity
+    operator: ">="
+    threshold: 40
+    threshold_configurable: true
+    unit: "%"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Residual capacity ({value}{unit}) is below ideal threshold
+      ({threshold}{unit}) but may be acceptable for self-weight
+      only. Structural verification recommended.
+    rationale: >
+      Non-load-bearing walls need only support self-weight.
+      40% residual capacity is a conservative illustrative
+      threshold; many panels with lower capacity may still be
+      adequate. Project-specific assessment required.
+
+  - rule_id: "R-0043"
+    feature_id: surface_damage
+    operator: "<="
+    threshold: 25
+    threshold_configurable: true
+    unit: "%"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Surface damage ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Repair required before finish application.
+    rationale: >
+      Surface damage up to 25% can typically be repaired with
+      patching and levelling compounds before finish application.
+
+conditional_rules:
+  - rule_id: "R-0140"
+    feature_id: surface_damage
+    operator: "<="
+    threshold: 15
+    threshold_configurable: true
+    unit: "%"
+    repairable_limit: 35
+    intervention_trigger: minor
+    message_template: >
+      Surface damage ({value}{unit}) exceeds ideal threshold
+      ({threshold}{unit}) but within repairable limit
+      ({repairable_limit}{unit}). Minor surface preparation
+      and repair required.
+    rationale: >
+      Non-load-bearing walls allow more surface damage because
+      finishes can conceal defects. Up to 35% damage can be
+      addressed with standard preparation methods.
+
+  - rule_id: "R-0141"
+    feature_id: connection_damage
+    operator: "!="
+    threshold: "severe"
+    threshold_configurable: false
+    unit: null
+    repairable_limit: null
+    intervention_trigger: minor
+    message_template: >
+      Connection damage ({value}) detected. Minor repair of
+      non-structural connectors required.
+    rationale: >
+      Non-load-bearing connections only need to resist handling
+      and installation forces, not structural loads.
+
+  - rule_id: "R-0142"
+    feature_id: documentation_completeness
+    operator: "!="
+    threshold: "none"
+    threshold_configurable: false
+    unit: null
+    repairable_limit: null
+    intervention_trigger: none
+    message_template: >
+      Documentation is incomplete. Confidence reduced.
+      Additional NDT recommended.
+    rationale: >
+      Missing documentation reduces evidence confidence but
+      does not prevent admissibility if other evidence is adequate.
+
+prohibited_conditions:
+  - condition_id: "PC-0040"
+    description: "Severe connection damage affecting panel stability during handling"
+    feature_id: connection_damage
+    trigger_values: ["severe"]
+    rationale: "Unsafe to transport or install with severely damaged connections."
+
+  - condition_id: "PC-0041"
+    description: "Hazardous materials detected"
+    feature_id: hazardous_material_status
+    trigger_values: ["detected"]
+    rationale: "Regulated substances present."
+
+required_evidence:
+  - feature_id: fire_resistance
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: hazardous_material_status
+    minimum_reliability: high
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: surface_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+
+preferred_evidence:
+  - feature_id: residual_capacity
+    impact_on_confidence: medium
+  - feature_id: connection_damage
+    impact_on_confidence: medium
+  - feature_id: documentation_completeness
+    impact_on_confidence: low
+  - feature_id: carbonation_depth
+    impact_on_confidence: low
+
+allowed_intervention_levels:
+  - none
+  - minor
+  - general
+
+output_mappings:
+  grade_to_intervention_suggestion:
+    - grade: "A"
+      suggested_intervention_level: none
+      rationale: "Direct reuse with cleaning and inspection."
+    - grade: "B"
+      suggested_intervention_level: minor
+      rationale: "Minor surface preparation and local repair."
+    - grade: "C"
+      suggested_intervention_level: general
+      rationale: "General surface repair before finish application."
+    - grade: "D"
+      suggested_intervention_level: major
+      rationale: "Major surface remediation; assess cost-effectiveness."
+    - grade: "E"
+      suggested_intervention_level: excluded
+      rationale: "Not recommended for non-load-bearing reuse."
+
+schema_version: "1.0.0"

@@ -1,0 +1,263 @@
+# =============================================================================
+# MRDP Scenario Configuration — Cladding Reuse
+# =============================================================================
+# Component Type: precast_concrete_wall_panel
+# Description:    Reuse as a non-structural cladding or facade element.
+#                The panel is attached to a primary structure and serves
+#                only as weather protection and architectural finish.
+#                This is the least demanding scenario with minimal
+#                structural thresholds but strict dimensional requirements.
+# =============================================================================
+# AUTHORITY STATUS: RESEARCH DEMO — ILLUSTRATIVE DEFAULTS
+# =============================================================================
+
+scenario_id: cladding_reuse
+scenario_display_name: "Cladding"
+component_type: precast_concrete_wall_panel
+
+scenario_description: >
+  Reuse as a non-structural rainscreen, cladding panel, or facade
+  element attached to a primary structural frame. The panel provides
+  weather protection and architectural appearance but carries no
+  structural loads beyond self-weight and wind suction transferred
+  through fixings. Dimensional compatibility with the fixing system
+  is the primary feasibility criterion.
+
+metadata:
+  version: "1.0.0"
+  effective_date: "2025-01-01"
+  supersedes: null
+  status: active
+  jurisdiction: "UK"
+  source: "CWCT, BS 8298, project-specific"
+  source_url: null
+  author: "MRDP Core Team"
+  review_date: "2025-07-01"
+  evidence_level: research_demo
+  authority_status: research_demo
+  notes: >
+    Illustrative defaults for MVP research demonstrator.
+    NOT AUTHORITATIVE. Cladding reuse assumes the panel will be
+    attached to a separate structural frame. Self-weight and
+    wind loads are transferred through fixings, not panel
+    structural capacity. Dimensional compatibility with the
+    proposed fixing system is critical.
+    Fire resistance requirements vary significantly based on
+    building height and cladding system type (CWCT guidance).
+    Thermal bridging and condensation risk must be assessed
+    by building physicist.
+
+functional_requirements:
+  - requirement_id: "FR-CLAD-001"
+    category: dimensional
+    description: "Panel dimensions must be compatible with proposed fixing system and grid layout."
+    rationale: "Cladding panels are non-adaptable; cutting is generally uneconomic."
+  - requirement_id: "FR-CLAD-002"
+    category: structural
+    description: "Fixing points must be sound and compatible with proposed bracket system."
+    rationale: "Self-weight and wind suction must be safely transferred."
+  - requirement_id: "FR-CLAD-003"
+    category: durability
+    description: "Concrete faces must be sound enough to accept protective coating."
+    rationale: "Weathering protection essential for exposed facade use."
+  - requirement_id: "FR-CLAD-004"
+    category: health_safety
+    description: "No hazardous materials may be present in exposed surfaces."
+    rationale: "COSHH and Control of Asbestos Regulations."
+  - requirement_id: "FR-CLAD-005"
+    category: fire_safety
+    description: "Fire performance must meet building regulation requirements for external cladding."
+    rationale: "Building Regulations Part B and Approved Document B."
+
+mandatory_rules:
+  # --- Safety-Critical Rules ---
+  - rule_id: "R-0060"
+    feature_id: hazardous_material_status
+    operator: "=="
+    threshold: "not_detected"
+    threshold_configurable: false
+    unit: null
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Hazardous materials detected or unknown. Cladding reuse
+      is inadmissible without full hazardous material clearance.
+    rationale: >
+      Cladding surfaces are exposed to occupants and maintenance
+      personnel; hazardous material clearance is mandatory.
+
+  - rule_id: "R-0061"
+    feature_id: fire_resistance
+    operator: ">="
+    threshold: 30
+    threshold_configurable: true
+    unit: "min"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Fire resistance ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for cladding. Check building height
+      and cladding system classification.
+    rationale: >
+      Post-Grenfell regulations require cladding materials to
+      meet strict fire performance standards. 30 min is an
+      illustrative baseline; actual requirement depends on
+      building height, type and local regulations.
+
+  # --- Performance-Critical Rules ---
+  - rule_id: "R-0062"
+    feature_id: dimensional_tolerance
+    operator: "<="
+    threshold: 5
+    threshold_configurable: true
+    unit: "mm"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Dimensional deviation ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Fixing system adaptation or cutting
+      may be required.
+    rationale: >
+      Cladding fixing systems typically tolerate ±5mm.
+      Larger deviations require bespoke bracket design or
+      panel modification, which may be uneconomic.
+
+  - rule_id: "R-0063"
+    feature_id: residual_capacity
+    operator: ">="
+    threshold: 30
+    threshold_configurable: true
+    unit: "%"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Residual capacity ({value}{unit}) is below threshold
+      ({threshold}{unit}). Panel must support self-weight
+      and wind suction through fixings.
+    rationale: >
+      Cladding panels need only support self-weight and resist
+      wind suction transferred via fixings. 30% is a highly
+      conservative illustrative threshold.
+
+conditional_rules:
+  - rule_id: "R-0160"
+    feature_id: surface_damage
+    operator: "<="
+    threshold: 20
+    threshold_configurable: true
+    unit: "%"
+    repairable_limit: 40
+    intervention_trigger: minor
+    message_template: >
+      Surface damage ({value}{unit}) exceeds ideal threshold
+      ({threshold}{unit}) but within repairable limit
+      ({repairable_limit}{unit}). Protective coating system
+      can address surface defects.
+    rationale: >
+      Cladding panels are typically finished with protective
+      coating systems (silicone, acrylic, or mineral coatings)
+      that can accommodate and conceal moderate surface damage.
+
+  - rule_id: "R-0161"
+    feature_id: connection_damage
+    operator: "!="
+    threshold: "severe"
+    threshold_configurable: false
+    unit: null
+    repairable_limit: null
+    intervention_trigger: minor
+    message_template: >
+      Fixing point damage ({value}) detected. New fixing points
+      can be drilled if concrete is sound.
+    rationale: >
+      Cladding panels can often accept new fixing points drilled
+      into sound concrete. Severe damage affecting panel edges
+      or large zones is the main concern.
+
+  - rule_id: "R-0162"
+    feature_id: carbonation_depth
+    operator: "<="
+    threshold: 25
+    threshold_configurable: true
+    unit: "mm"
+    repairable_limit: null
+    intervention_trigger: general
+    message_template: >
+      Carbonation depth ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Impregnation or coating system
+      required for durability.
+    rationale: >
+      Carbonated cladding surfaces require protective treatment
+      to prevent reinforcement corrosion in exposed conditions.
+
+prohibited_conditions:
+  - condition_id: "PC-0060"
+    description: "Edge spalling affecting fixing zone integrity"
+    feature_id: connection_damage
+    trigger_values: ["severe"]
+    rationale: "Cannot create reliable fixings in spalled edges."
+
+  - condition_id: "PC-0061"
+    description: "Hazardous materials detected"
+    feature_id: hazardous_material_status
+    trigger_values: ["detected"]
+    rationale: "Regulated substances present in exposed facade."
+
+  - condition_id: "PC-0062"
+    description: "Through-panel cracking compromising weatherproofing"
+    feature_id: crack_width
+    trigger_values: [0.5]
+    rationale: "Through cracks >0.5mm allow water ingress behind cladding."
+
+required_evidence:
+  - feature_id: hazardous_material_status
+    minimum_reliability: high
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: fire_resistance
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: surface_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: dimensional_tolerance
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+
+preferred_evidence:
+  - feature_id: residual_capacity
+    impact_on_confidence: low
+  - feature_id: connection_damage
+    impact_on_confidence: high
+  - feature_id: carbonation_depth
+    impact_on_confidence: medium
+  - feature_id: documentation_completeness
+    impact_on_confidence: low
+
+allowed_intervention_levels:
+  - none
+  - minor
+  - general
+
+output_mappings:
+  grade_to_intervention_suggestion:
+    - grade: "A"
+      suggested_intervention_level: none
+      rationale: "Direct reuse with protective coating only."
+    - grade: "B"
+      suggested_intervention_level: minor
+      rationale: "Minor surface preparation and protective coating."
+    - grade: "C"
+      suggested_intervention_level: general
+      rationale: "General surface repair and coating system."
+    - grade: "D"
+      suggested_intervention_level: major
+      rationale: "Major surface remediation; assess cladding viability."
+    - grade: "E"
+      suggested_intervention_level: excluded
+      rationale: "Not recommended for cladding reuse."
+
+schema_version: "1.0.0"

@@ -1,0 +1,255 @@
+# =============================================================================
+# MRDP Scenario Configuration — Internal Load-Bearing Wall
+# =============================================================================
+# Component Type: precast_concrete_wall_panel
+# Description:    Reuse as an internal wall that carries structural loads
+#                (floor loads, roof loads, or other superimposed loads).
+#                Structural performance is critical; thermal and weathering
+#                requirements are reduced compared to external use.
+# =============================================================================
+# AUTHORITY STATUS: RESEARCH DEMO — ILLUSTRATIVE DEFAULTS
+# =============================================================================
+
+scenario_id: internal_loadbearing_wall
+scenario_display_name: "Internal Load-Bearing Wall"
+component_type: precast_concrete_wall_panel
+
+scenario_description: >
+  Reuse as an internal structural wall element carrying vertical loads
+  from floors, roofs or other superimposed elements. The panel must
+  maintain adequate load-bearing capacity, fire resistance, and
+  dimensional stability. Weatherproofing and thermal performance
+  requirements are reduced compared to external wall reuse.
+
+metadata:
+  version: "1.0.0"
+  effective_date: "2025-01-01"
+  supersedes: null
+  status: active
+  jurisdiction: "UK"
+  source: "EN 1992-1-1, BS 8110, Approved Document B, project-specific"
+  source_url: null
+  author: "MRDP Core Team"
+  review_date: "2025-07-01"
+  evidence_level: research_demo
+  authority_status: research_demo
+  notes: >
+    Illustrative defaults for MVP research demonstrator.
+    NOT AUTHORITATIVE. Fire resistance threshold assumes
+    residential building >18m (90 min per Approved Document B).
+    For lower-rise buildings, 60 min may be acceptable.
+    Structural thresholds assume original design as external wall
+    panel repurposed for internal load-bearing use.
+    All values must be verified by structural engineer.
+
+functional_requirements:
+  - requirement_id: "FR-ILB-001"
+    category: structural
+    description: "Residual capacity must support superimposed floor/roof loads."
+    rationale: "Internal load-bearing walls are primary vertical load paths."
+  - requirement_id: "FR-ILB-002"
+    category: fire_safety
+    description: "Fire resistance must meet building regulation requirements for internal load-bearing elements."
+    rationale: "Approved Document B Table B3 for load-bearing walls."
+  - requirement_id: "FR-ILB-003"
+    category: dimensional
+    description: "Dimensional tolerance must allow proper connection to floor and roof elements."
+    rationale: "Fit-for-purpose geometry verification required."
+  - requirement_id: "FR-ILB-004"
+    category: durability
+    description: "Adequate residual service life for reinforcement protection."
+    rationale: "Carbonation and chloride ingress assessment."
+  - requirement_id: "FR-ILB-005"
+    category: health_safety
+    description: "No hazardous materials may be present."
+    rationale: "COSHH and Control of Asbestos Regulations."
+
+mandatory_rules:
+  # --- Safety-Critical Rules ---
+  - rule_id: "R-0020"
+    feature_id: residual_capacity
+    operator: ">="
+    threshold: 70
+    threshold_configurable: true
+    unit: "%"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Residual capacity ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for internal load-bearing wall.
+      Structural verification required.
+    rationale: >
+      Internal load-bearing walls must support superimposed loads.
+      70% residual capacity is illustrative; original external wall
+      panels typically have higher capacity than needed for internal
+      use, but project-specific structural assessment is required.
+
+  - rule_id: "R-0021"
+    feature_id: fire_resistance
+    operator: ">="
+    threshold: 90
+    threshold_configurable: true
+    unit: "min"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Fire resistance ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for internal load-bearing wall.
+    rationale: >
+      Approved Document B requires 90 min for load-bearing walls
+      in residential buildings over 18m. May be reduced to 60 min
+      for buildings ≤18m per local regulations.
+
+  - rule_id: "R-0022"
+    feature_id: hazardous_material_status
+    operator: "=="
+    threshold: "not_detected"
+    threshold_configurable: false
+    unit: null
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Hazardous materials detected or unknown. Reuse as internal
+      load-bearing wall is inadmissible without clearance.
+    rationale: "Non-configurable regulatory requirement."
+
+  # --- Performance-Critical Rules ---
+  - rule_id: "R-0023"
+    feature_id: carbonation_depth
+    operator: "<="
+    threshold: 20
+    threshold_configurable: true
+    unit: "mm"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Carbonation depth ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Protective coating recommended.
+    rationale: >
+      Higher carbonation limit than external use because internal
+      exposure is less severe (typically XC1-XC2). Actual limit
+      depends on cover depth.
+
+  - rule_id: "R-0024"
+    feature_id: dimensional_tolerance
+    operator: "<="
+    threshold: 10
+    threshold_configurable: true
+    unit: "mm"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Dimensional deviation ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Cutting or adaptation may be required.
+    rationale: >
+      ±10mm tolerance allows connection to standard floor/ceiling
+      systems without excessive packing or cutting.
+
+conditional_rules:
+  - rule_id: "R-0120"
+    feature_id: surface_damage
+    operator: "<="
+    threshold: 15
+    threshold_configurable: true
+    unit: "%"
+    repairable_limit: 30
+    intervention_trigger: general
+    message_template: >
+      Surface damage ({value}{unit}) exceeds ideal threshold
+      ({threshold}{unit}) but within repairable limit
+      ({repairable_limit}{unit}). General surface repair required.
+    rationale: >
+      Internal walls can tolerate more surface damage than external
+      walls because there is no weathering exposure. Up to 30%
+      damage can be repaired with concrete patching.
+
+  - rule_id: "R-0121"
+    feature_id: connection_damage
+    operator: "!="
+    threshold: "severe"
+    threshold_configurable: false
+    unit: null
+    repairable_limit: null
+    intervention_trigger: minor
+    message_template: >
+      Connection damage ({value}) detected. Minor repair or
+      replacement of connectors required.
+    rationale: >
+      Internal load-bearing connections must transfer vertical
+      loads. Minor and moderate damage can typically be repaired.
+
+prohibited_conditions:
+  - condition_id: "PC-0020"
+    description: "Severe connection damage compromising load transfer"
+    feature_id: connection_damage
+    trigger_values: ["severe"]
+    rationale: "Cannot guarantee safe load transfer with severely damaged connections."
+
+  - condition_id: "PC-0021"
+    description: "Hazardous materials detected"
+    feature_id: hazardous_material_status
+    trigger_values: ["detected"]
+    rationale: "Regulated substances present."
+
+  - condition_id: "PC-0022"
+    description: "Residual capacity below 50% regardless of threshold"
+    feature_id: residual_capacity
+    trigger_values: null
+    rationale: "Absolute floor below which structural reuse is infeasible."
+
+required_evidence:
+  - feature_id: residual_capacity
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: fire_resistance
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: carbonation_depth
+    minimum_reliability: medium
+    allow_inference: true
+    allow_estimate: false
+  - feature_id: hazardous_material_status
+    minimum_reliability: high
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: surface_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: connection_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+
+preferred_evidence:
+  - feature_id: thermal_performance
+    impact_on_confidence: low
+  - feature_id: documentation_completeness
+    impact_on_confidence: medium
+
+allowed_intervention_levels:
+  - none
+  - minor
+  - general
+
+output_mappings:
+  grade_to_intervention_suggestion:
+    - grade: "A"
+      suggested_intervention_level: none
+      rationale: "Direct reuse with inspection only."
+    - grade: "B"
+      suggested_intervention_level: minor
+      rationale: "Minor surface treatment and connector check."
+    - grade: "C"
+      suggested_intervention_level: general
+      rationale: "General surface repair and connector remediation."
+    - grade: "D"
+      suggested_intervention_level: major
+      rationale: "Major remediation required; assess feasibility."
+    - grade: "E"
+      suggested_intervention_level: excluded
+      rationale: "Not recommended for load-bearing reuse."
+
+schema_version: "1.0.0"

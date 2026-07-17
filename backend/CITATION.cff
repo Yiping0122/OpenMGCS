@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+title: "OpenMGCS: Open-source MGCS Reuse Decision Platform"
+version: 3.0.0
+date-released: 2025-07-16
+authors:
+  - family-names: "OpenMGCS"
+    given-names: "Contributors"
+repository-code: "https://github.com/openmgcs/openmgcs"
+license: MIT
+abstract: >
+  An open-source, evidence-aware, and explainable decision platform for
+  evaluating whether end-of-life building components can be reused. Implements
+  the MGCS (Multi-Level Grading and Classification System) framework with
+  plugin-based decision strategies, auditable assessment pipelines, and
+  scenario-aware probabilistic grading.
+keywords:
+  - circular economy
+  - building reuse
+  - decision support system
+  - Bayesian inference
+  - construction sustainability
+  - deconstruction
+  - precast concrete
+  - life-cycle assessment

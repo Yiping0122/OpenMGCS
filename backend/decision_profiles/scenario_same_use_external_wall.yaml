@@ -1,0 +1,282 @@
+# =============================================================================
+# MRDP Scenario Configuration — Same-Use External Wall
+# =============================================================================
+# Component Type: precast_concrete_wall_panel
+# Description:    Reuse in the same function as an external wall, retaining all
+#                original structural, thermal, fire and weatherproofing duties.
+#                This is the most demanding reuse scenario with the highest
+#                threshold requirements.
+# =============================================================================
+# AUTHORITY STATUS: RESEARCH DEMO — ILLUSTRATIVE DEFAULTS
+# All thresholds are externalized, configurable, and clearly labelled as
+# non-authoritative. Verify against project-specific requirements and local
+# regulations before use in production.
+# =============================================================================
+
+scenario_id: same_use_external_wall
+scenario_display_name: "Same-Use External Wall"
+component_type: precast_concrete_wall_panel
+
+scenario_description: >
+  Reuse as an external wall element retaining original structural,
+  thermal, fire resistance and weather protection functions. This is
+  the most demanding scenario because the panel must continue to resist
+  wind loads, support self-weight and any superimposed loads, maintain
+  thermal performance, and meet full fire resistance requirements.
+
+metadata:
+  version: "1.0.0"
+  effective_date: "2025-01-01"
+  supersedes: null
+  status: active
+  jurisdiction: "UK"
+  source: "EN 1992-1-1, BS 8110, Approved Document B, project-specific"
+  source_url: null
+  author: "MRDP Core Team"
+  review_date: "2025-07-01"
+  evidence_level: research_demo
+  authority_status: research_demo
+  notes: >
+    Illustrative defaults for MVP research demonstrator.
+    NOT AUTHORITATIVE. Fire resistance thresholds based on
+    Approved Document B for residential buildings >18m.
+    Structural thresholds assume C35/45 concrete and 50-year
+    design life. Thermal thresholds assume 2010+ building regs.
+    All values must be verified against project-specific
+    structural calculations and local regulations.
+
+functional_requirements:
+  - requirement_id: "FR-SEW-001"
+    category: structural
+    description: "Residual structural capacity must support self-weight, wind loads and superimposed loads."
+    rationale: "External walls are primary structural and environmental envelope elements."
+  - requirement_id: "FR-SEW-002"
+    category: fire_safety
+    description: "Fire resistance must meet or exceed building regulation requirements for external walls."
+    rationale: "Approved Document B requires minimum 90 min for external walls in residential >18m."
+  - requirement_id: "FR-SEW-003"
+    category: thermal
+    description: "Thermal transmittance must meet current building regulation limits."
+    rationale: "Part L conservation of fuel and power."
+  - requirement_id: "FR-SEW-004"
+    category: durability
+    description: "Carbonation depth and cover must protect reinforcement for remaining design life."
+    rationale: "Durability limit state per EN 1992-1-1."
+  - requirement_id: "FR-SEW-005"
+    category: health_safety
+    description: "No hazardous materials may be present."
+    rationale: "COSHH and Control of Asbestos Regulations."
+
+mandatory_rules:
+  # --- Safety-Critical Rules ---
+  - rule_id: "R-0001"
+    feature_id: residual_capacity
+    operator: ">="
+    threshold: 85
+    threshold_configurable: true
+    unit: "%"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Residual capacity ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for same-use external wall. Structural
+      verification required.
+    rationale: >
+      Same-use external walls must resist wind loads and support
+      superimposed loads. 85% residual capacity is an illustrative
+      conservative threshold for C35/45 concrete; project-specific
+      structural assessment may justify adjustment.
+
+  - rule_id: "R-0002"
+    feature_id: fire_resistance
+    operator: ">="
+    threshold: 90
+    threshold_configurable: true
+    unit: "min"
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Fire resistance ({value}{unit}) is below required threshold
+      ({threshold}{unit}) for same-use external wall.
+    rationale: >
+      Approved Document B (England) requires 90 min fire resistance
+      for external walls in residential buildings over 18m.
+      Adjust per local regulations and building height.
+
+  - rule_id: "R-0003"
+    feature_id: hazardous_material_status
+    operator: "=="
+    threshold: "not_detected"
+    threshold_configurable: false
+    unit: null
+    criticality: safety_critical
+    failure_action: inadmissible
+    message_template: >
+      Hazardous materials detected or unknown. Same-use external wall
+      reuse is inadmissible without full hazardous material clearance.
+    rationale: >
+      COSHH and Control of Asbestos Regulations 2012 prohibit reuse
+      of building materials containing hazardous substances without
+      remediation. This threshold is non-configurable.
+
+  # --- Performance-Critical Rules ---
+  - rule_id: "R-0004"
+    feature_id: thermal_performance
+    operator: "<="
+    threshold: 0.35
+    threshold_configurable: true
+    unit: "W/m²K"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Thermal performance ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Additional insulation may be required.
+    rationale: >
+      Part L 2010+ requires U-values ≤ 0.35 W/m²K for external walls
+      in new-build and major renovation. Check current amendment.
+
+  - rule_id: "R-0005"
+    feature_id: carbonation_depth
+    operator: "<="
+    threshold: 15
+    threshold_configurable: true
+    unit: "mm"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Carbonation depth ({value}{unit}) exceeds threshold
+      ({threshold}{unit}). Protective coating or carbonation
+      treatment required.
+    rationale: >
+      Carbonation depth should remain below nominal cover to
+      prevent reinforcement corrosion. 15mm is illustrative;
+      actual limit depends on cover depth and exposure class.
+
+  - rule_id: "R-0006"
+    feature_id: crack_width
+    operator: "<="
+    threshold: 0.3
+    threshold_configurable: true
+    unit: "mm"
+    criticality: performance_critical
+    failure_action: conditional
+    message_template: >
+      Crack width ({value}{unit}) exceeds threshold ({threshold}{unit}).
+      Structural assessment and crack repair required.
+    rationale: >
+      EN 1992-1-1 recommends limiting crack width to 0.3mm for
+      reinforced concrete in exposure class XC1-XC3.
+
+conditional_rules:
+  - rule_id: "R-0101"
+    feature_id: surface_damage
+    operator: "<="
+    threshold: 10
+    threshold_configurable: true
+    unit: "%"
+    repairable_limit: 20
+    intervention_trigger: general
+    message_template: >
+      Surface damage ({value}{unit}) exceeds ideal threshold
+      ({threshold}{unit}) but is within repairable limit
+      ({repairable_limit}{unit}). General surface repair required.
+    rationale: >
+      Surface damage up to 20% can typically be repaired with
+      concrete patching and protective coating.
+
+  - rule_id: "R-0102"
+    feature_id: connection_damage
+    operator: "=="
+    threshold: "none"
+    threshold_configurable: false
+    unit: null
+    repairable_limit: null
+    intervention_trigger: general
+    message_template: >
+      Connection damage detected ({value}). Connector repair or
+      replacement and structural verification required.
+    rationale: >
+      External wall connections must resist wind suction and
+      transfer loads. Any damage requires remediation.
+
+prohibited_conditions:
+  - condition_id: "PC-0001"
+    description: "Severe connection damage with visible cracking or spalling"
+    feature_id: connection_damage
+    trigger_values: ["severe"]
+    rationale: "Irreparable damage to load-transfer elements."
+
+  - condition_id: "PC-0002"
+    description: "Hazardous materials detected"
+    feature_id: hazardous_material_status
+    trigger_values: ["detected"]
+    rationale: "Regulated substances present; reuse prohibited without remediation."
+
+  - condition_id: "PC-0003"
+    description: "Structural cracking indicating reinforcement corrosion"
+    feature_id: crack_width
+    trigger_values: [0.5]
+    rationale: "Cracks >0.5mm with rust staining indicate active corrosion."
+
+required_evidence:
+  - feature_id: residual_capacity
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: fire_resistance
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: thermal_performance
+    minimum_reliability: medium
+    allow_inference: true
+    allow_estimate: true
+  - feature_id: carbonation_depth
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: hazardous_material_status
+    minimum_reliability: high
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: surface_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+  - feature_id: connection_damage
+    minimum_reliability: medium
+    allow_inference: false
+    allow_estimate: false
+
+preferred_evidence:
+  - feature_id: cover_depth
+    impact_on_confidence: medium
+  - feature_id: chloride_content
+    impact_on_confidence: high
+  - feature_id: documentation_completeness
+    impact_on_confidence: medium
+
+allowed_intervention_levels:
+  - none
+  - minor
+  - general
+
+output_mappings:
+  grade_to_intervention_suggestion:
+    - grade: "A"
+      suggested_intervention_level: none
+      rationale: "Direct reuse with inspection only."
+    - grade: "B"
+      suggested_intervention_level: minor
+      rationale: "Minor surface treatment and local repairs."
+    - grade: "C"
+      suggested_intervention_level: general
+      rationale: "General surface repair and protective coating."
+    - grade: "D"
+      suggested_intervention_level: major
+      rationale: "Major remediation; reconsider same-use feasibility."
+    - grade: "E"
+      suggested_intervention_level: excluded
+      rationale: "Not recommended for same-use external wall reuse."
+
+schema_version: "1.0.0"

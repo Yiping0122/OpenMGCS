@@ -1,0 +1,96 @@
+# OpenMGCS
+
+OpenMGCS is an open-source research demonstrator for evidence-aware, explainable, and auditable reuse assessment of precast concrete wall panels using the Multi-Level Grading and Classification System (MGCS).
+
+> The bundled thresholds, Bayesian priors, and likelihoods are illustrative research defaults. OpenMGCS is not a certification tool. Verify every result against project requirements, current regulations, and qualified engineering judgement.
+
+## What the MVP does
+
+- Collects component and traceable evidence records.
+- Evaluates four versioned YAML reuse scenarios.
+- Separates evidence sufficiency and admissibility from Bayesian A–E grading.
+- Produces recommendations, explanations, confidence, and a seven-stage audit record.
+- Persists assessments in SQLite for the single-instance MVP.
+
+## Quick start
+
+### Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Open the UI at `http://localhost`, the API at `http://localhost:8000`, and Swagger UI at `http://localhost:8000/docs`.
+
+### Backend
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt pytest httpx
+OPENMGCS_DATA_DIR=./data uvicorn mgcs_platform.api.main:app --reload
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+The Vite UI runs at `http://localhost:5173`. Set `VITE_API_URL=http://localhost:8000` in `frontend/.env` when it is not behind the Docker nginx proxy.
+
+## Quality checks
+
+```bash
+cd backend && pytest -q
+cd frontend && npm run lint && npm run build
+docker compose build
+```
+
+The same checks run in GitHub Actions. Generated caches, databases, secrets, environments, and build output are ignored by Git.
+
+## Documentation
+
+- [Architecture and repository structure](docs/ARCHITECTURE.md)
+- [Deployment guide and deployment diagram](docs/DEPLOYMENT.md)
+- [API conventions](docs/API.md)
+- [Development roadmap, v0.5 → v3.0](docs/ROADMAP.md)
+- [Detailed engineering review](ENGINEERING_REVIEW.md)
+- [Contributing guide](backend/CONTRIBUTING.md)
+
+## API summary
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Service and database health |
+| `GET` | `/features` | Canonical indicator contract |
+| `GET` | `/scenarios` | Scenario summaries |
+| `GET` | `/scenarios/{id}` | Scenario detail |
+| `GET` | `/strategies` | Registered strategies |
+| `POST` | `/assess` | Run and persist an assessment |
+| `GET` | `/assessments` | List saved assessments |
+| `GET` | `/assessments/{id}` | Retrieve an assessment |
+
+## Configuration
+
+| Variable | Used by | Default | Production guidance |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | frontend build | `/api` | Exact backend origin, no trailing slash |
+| `OPENMGCS_DATA_DIR` | backend | `./data` | Persistent mounted directory |
+| `CORS_ALLOWED_ORIGINS` | backend | `*` | Exact comma-separated HTTPS origins |
+| `PORT` | backend host | `8000` | Supplied by the platform |
+
+## Deployment
+
+The root `render.yaml` deploys the backend from `backend/` with a persistent disk. Configure `CORS_ALLOWED_ORIGINS`, then deploy the built frontend separately with `VITE_API_URL` pointing at the Render backend. SQLite requires a single backend instance; see the deployment guide before scaling.
+
+## Project status
+
+The source currently labels itself as a v0.5 public MVP while internal schemas and API metadata have independent technical versions. Future releases should unify product, schema, strategy, scenario, and API version policies. See the roadmap and review report for the v1.0 scientific-assurance gates.
+
+## License and citation
+
+MIT licensed. Citation metadata is in [CITATION.cff](backend/CITATION.cff). Replace placeholder project authorship and paper metadata with the associated publication details before the first archival release.

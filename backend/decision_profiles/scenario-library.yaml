@@ -1,0 +1,93 @@
+# =============================================================================
+# MRDP Scenario Library — Master Index
+# =============================================================================
+# This file serves as the registry for all scenario configurations.
+# The Decision Engine loads scenario definitions from this library
+# rather than embedding thresholds in code.
+# =============================================================================
+# AUTHORITY STATUS: RESEARCH DEMO — ALL THRESHOLDS ARE ILLUSTRATIVE
+# =============================================================================
+
+library_metadata:
+  library_id: concrete_panel_scenarios
+  library_version: "1.0.0"
+  component_type: precast_concrete_wall_panel
+  effective_date: "2025-01-01"
+  status: active
+  authority_status: research_demo
+  notes: >
+    This scenario library contains four target-use scenarios for
+    end-of-life precast concrete wall panels. All thresholds are
+    illustrative defaults for the MVP research demonstrator.
+    Each scenario file contains full version control metadata,
+    configurable thresholds, mandatory and conditional rules,
+    required/preferred evidence specifications, and output mappings.
+
+scenarios:
+  - scenario_id: same_use_external_wall
+    display_name: "Same-Use External Wall"
+    file: scenario_same_use_external_wall.yaml
+    relative_demand: highest
+    description: "Most demanding scenario — full structural, thermal, fire and weathering requirements."
+
+  - scenario_id: internal_loadbearing_wall
+    display_name: "Internal Load-Bearing Wall"
+    file: scenario_internal_loadbearing_wall.yaml
+    relative_demand: high
+    description: "Structural reuse with reduced thermal/weathering requirements."
+
+  - scenario_id: internal_non_loadbearing_wall
+    display_name: "Internal Non-Load-Bearing Wall"
+    file: scenario_internal_non_loadbearing_wall.yaml
+    relative_demand: moderate
+    description: "Non-structural partition reuse — lowest structural thresholds."
+
+  - scenario_id: cladding_reuse
+    display_name: "Cladding"
+    file: scenario_cladding.yaml
+    relative_demand: low
+    description: "Non-structural facade reuse — dimensional compatibility is primary criterion."
+
+# Threshold comparison summary for quick reference
+threshold_comparison:
+  - feature: residual_capacity
+    unit: "%"
+    same_use_external_wall: 85
+    internal_loadbearing_wall: 70
+    internal_non_loadbearing_wall: 40
+    cladding_reuse: 30
+    note: "Structural demand decreases across scenarios"
+
+  - feature: fire_resistance
+    unit: "min"
+    same_use_external_wall: 90
+    internal_loadbearing_wall: 90
+    internal_non_loadbearing_wall: 30
+    cladding_reuse: 30
+    note: "Fire requirements depend on building type and height"
+
+  - feature: surface_damage_repairable_limit
+    unit: "%"
+    same_use_external_wall: 20
+    internal_loadbearing_wall: 30
+    internal_non_loadbearing_wall: 35
+    cladding_reuse: 40
+    note: "More damage tolerated in less demanding scenarios"
+
+  - feature: carbonation_depth
+    unit: "mm"
+    same_use_external_wall: 15
+    internal_loadbearing_wall: 20
+    internal_non_loadbearing_wall: null
+    cladding_reuse: 25
+    note: "Higher limits for internal/ex-situ uses"
+
+  - feature: dimensional_tolerance
+    unit: "mm"
+    same_use_external_wall: null
+    internal_loadbearing_wall: 10
+    internal_non_loadbearing_wall: null
+    cladding_reuse: 5
+    note: "Cladding has strictest dimensional requirements"
+
+schema_version: "1.0.0"
