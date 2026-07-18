@@ -10,7 +10,18 @@ OpenMGCS is an open-source research demonstrator for evidence-aware, explainable
 - Evaluates four versioned YAML reuse scenarios.
 - Separates evidence sufficiency and admissibility from Bayesian A–E grading.
 - Produces recommendations, explanations, confidence, and a seven-stage audit record.
-- Persists assessments in SQLite for the single-instance MVP.
+- Returns an anonymous assessment result without permanent server-side storage.
+
+## Public deployment
+
+- Frontend: `<VERCEL_PRODUCTION_URL — insert after confirming the production project>`
+- Backend: `https://openmgcs.onrender.com`
+- API documentation: `https://openmgcs.onrender.com/docs`
+- Health: `https://openmgcs.onrender.com/health`
+
+The Render free service may sleep after inactivity; the first request can take approximately one minute.
+
+OpenMGCS v0.5 is an anonymous research demonstrator. Assessment inputs and reports are not permanently stored on the OpenMGCS server. The current result is held in browser `sessionStorage`; download or print the report before leaving the session.
 
 ## Quick start
 
@@ -29,7 +40,7 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt pytest httpx
-OPENMGCS_DATA_DIR=./data uvicorn mgcs_platform.api.main:app --reload
+uvicorn mgcs_platform.api.main:app --reload
 ```
 
 ### Frontend
@@ -54,8 +65,9 @@ The same checks run in GitHub Actions. Generated caches, databases, secrets, env
 
 ## Documentation
 
-- [Architecture and repository structure](docs/ARCHITECTURE.md)
-- [Deployment guide and deployment diagram](docs/DEPLOYMENT.md)
+- [Architecture and repository structure](docs/architecture.md)
+- [Deployment guide and deployment diagram](docs/deployment.md)
+- [Data privacy and persistence](docs/data-privacy-and-persistence.md)
 - [API conventions](docs/API.md)
 - [Development roadmap, v0.5 → v3.0](docs/ROADMAP.md)
 - [Detailed engineering review](ENGINEERING_REVIEW.md)
@@ -65,27 +77,24 @@ The same checks run in GitHub Actions. Generated caches, databases, secrets, env
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/health` | Service and database health |
+| `GET` | `/health` | Service health and stateless-mode status |
 | `GET` | `/features` | Canonical indicator contract |
 | `GET` | `/scenarios` | Scenario summaries |
 | `GET` | `/scenarios/{id}` | Scenario detail |
 | `GET` | `/strategies` | Registered strategies |
-| `POST` | `/assess` | Run and persist an assessment |
-| `GET` | `/assessments` | List saved assessments |
-| `GET` | `/assessments/{id}` | Retrieve an assessment |
+| `POST` | `/assess` | Calculate and immediately return an assessment |
 
 ## Configuration
 
 | Variable | Used by | Default | Production guidance |
 | --- | --- | --- | --- |
 | `VITE_API_URL` | frontend build | `/api` | Exact backend origin, no trailing slash |
-| `OPENMGCS_DATA_DIR` | backend | `./data` | Persistent mounted directory |
 | `CORS_ALLOWED_ORIGINS` | backend | `*` | Exact comma-separated HTTPS origins |
 | `PORT` | backend host | `8000` | Supplied by the platform |
 
 ## Deployment
 
-The root `render.yaml` deploys the backend from `backend/` with a persistent disk. Configure `CORS_ALLOWED_ORIGINS`, then deploy the built frontend separately with `VITE_API_URL` pointing at the Render backend. SQLite requires a single backend instance; see the deployment guide before scaling.
+The root `render.yaml` deploys the stateless backend from `backend/`. Configure `CORS_ALLOWED_ORIGINS`, then deploy the frontend with `VITE_API_URL=https://openmgcs.onrender.com`.
 
 ## Project status
 

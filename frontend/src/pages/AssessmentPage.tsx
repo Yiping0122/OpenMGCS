@@ -215,15 +215,15 @@ export default function AssessmentPage() {
           hazardous_material_status: evidence.find(e => e.feature_id === 'hazardous_material_status')?.value || 'not_detected',
           documentation_completeness: 'partial',
         },
-        evidence: evidence
-          .filter(e => !e.is_missing && e.value !== null)
-          .map(e => ({
+        evidence: evidence.map(e => ({
             feature_id: e.feature_id,
+            feature_display_name: e.feature_display_name,
             value: e.value,
             unit: e.unit,
             source_type: e.source_type,
             reliability_class: e.reliability_class,
             notes: e.notes || undefined,
+            is_missing: e.is_missing,
           })),
         scenarios: selectedScenarios,
       }
@@ -253,6 +253,7 @@ export default function AssessmentPage() {
         <h1 className="text-2xl font-bold text-slate-900">New Assessment</h1>
         <StepIndicator />
       </div>
+      <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">OpenMGCS v0.5 is an anonymous research demonstrator. Assessment inputs and reports are not permanently stored on the OpenMGCS server. Download or print your report before leaving the session.</p>
 
       {/* API Status */}
       {apiHealthy === false && (
@@ -489,6 +490,7 @@ export default function AssessmentPage() {
               </>
             )}
 
+            <p className="mb-3 text-right text-xs text-slate-500">Your assessment is processed for this decision session and is not permanently stored.</p>
             <div className="flex justify-between">
               <Button variant="outline" onClick={() => setStep(2)}>← Back</Button>
               <Button

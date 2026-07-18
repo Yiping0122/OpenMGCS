@@ -8,7 +8,7 @@ export default function AboutPage() {
         <div className="text-6xl mb-4">♻️</div>
         <h1 className="text-3xl font-bold text-slate-900 mb-2">OpenMGCS</h1>
         <p className="text-lg text-slate-500">Open-Source MGCS Reuse Decision Platform</p>
-        <p className="text-sm text-slate-400 mt-1">Version 3.0.0 — MIT License</p>
+        <p className="text-sm text-slate-400 mt-1">Version 0.5.0 — MIT License</p>
       </div>
 
       <Card>
@@ -27,11 +27,16 @@ export default function AboutPage() {
       </Card>
 
       <Card>
+        <CardHeader><CardTitle>Anonymous-use privacy model</CardTitle></CardHeader>
+        <CardContent className="text-sm text-slate-600">OpenMGCS v0.5 processes an assessment immediately and returns the result to the current browser session. The public server does not permanently store assessment inputs or reports. Download or print the report before leaving the session.</CardContent>
+      </Card>
+
+      <Card>
         <CardHeader><CardTitle>Key Features</CardTitle></CardHeader>
         <CardContent>
           <ul className="space-y-2 text-sm text-slate-600">
             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Plugin-based decision strategies</strong> — Swap Bayesian, rule-based, or custom strategies without code changes</li>
-            <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Scenario-driven assessments</strong> — Pre-configured scenarios for concrete panels, timber, steel, and more</li>
+            <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Scenario-driven assessments</strong> — Four research-demo profiles for precast concrete wall panels</li>
             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Full audit trail</strong> — Every decision is traceable to its evidence sources and rules</li>
             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Confidence scoring</strong> — Multi-dimensional confidence metrics (evidence, model, decision)</li>
             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span> <strong>Open API</strong> — RESTful API for integration with BIM tools and other workflows</li>
@@ -48,7 +53,7 @@ export default function AboutPage() {
               { layer: 'Frontend', tech: 'React + TypeScript + Tailwind', color: 'bg-blue-50 text-blue-700' },
               { layer: 'API', tech: 'FastAPI + OpenAPI', color: 'bg-emerald-50 text-emerald-700' },
               { layer: 'Decision Core', tech: 'Python + Pydantic v2', color: 'bg-amber-50 text-amber-700' },
-              { layer: 'Persistence', tech: 'SQLite / PostgreSQL', color: 'bg-purple-50 text-purple-700' },
+              { layer: 'Persistence', tech: 'No server persistence', color: 'bg-purple-50 text-purple-700' },
             ].map(item => (
               <div key={item.layer} className={`${item.color} p-3 rounded-lg`}>
                 <p className="font-bold text-sm">{item.layer}</p>
@@ -82,9 +87,9 @@ export default function AboutPage() {
           <pre className="text-xs bg-slate-100 p-3 rounded-lg overflow-x-auto">
 {`@software{openmgcs,
   title = {OpenMGCS: Open-Source MGCS Reuse Decision Platform},
-  version = {3.0.0},
+  version = {0.5.0},
   license = {MIT},
-  year = {2025}
+  year = {2026}
 }`}
           </pre>
         </CardContent>

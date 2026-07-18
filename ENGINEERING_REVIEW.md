@@ -1,5 +1,11 @@
 # OpenMGCS Engineering Review Report
 
+## v0.5.0 final acceptance addendum — 18 July 2026
+
+The public MVP now operates in anonymous, no-permanent-server-storage mode. SQLite persistence and browser `localStorage` history were removed. The current response remains only in per-tab `sessionStorage` for Dashboard and Report rendering. Reports are generated client-side and support browser print/Save as PDF, complete JSON, and evidence CSV downloads.
+
+Dashboard/report semantics now distinguish completed, warning, skipped, and limited pipeline stages; hide A–E probabilities when grading was not performed; render percentages and proportional bars; humanize internal labels; explain confidence; and provide a deterministic “Why this decision?” narrative. System-font fallbacks, Unicode source text, responsive tables, print CSS, and Vercel SPA rewrites address Knowledge Base and direct-route rendering risks. Safari, Chrome, live Vercel, and mobile-device checks remain manual because those environments were not controlled in this review.
+
 Review date: 17 July 2026  
 Scope: source snapshot supplied in `openmgcs/` (no Git metadata was present)
 
@@ -23,12 +29,12 @@ The repository remains a research demonstrator. The supplied source contains no 
 ### API and persistence
 
 - Replaced the untyped `dict` assessment body with a Pydantic `AssessmentRequest`. The OpenAPI contract now describes required data and returns consistent 422 validation errors.
-- Rejected duplicate active feature records and duplicate scenario IDs, eliminating order-dependent evidence overwrites and duplicate persistence keys.
+- Rejected duplicate active feature records and duplicate scenario IDs, eliminating order-dependent evidence overwrites.
 - Added `GET /features` so clients and researchers can inspect the canonical indicator contract.
 - Instantiated one pipeline per scenario execution. The previous process-global pipeline mutated `step_records`, creating a race in concurrent requests and possible audit contamination.
-- Hardened health reporting: it tests the database, exposes status rather than a host filesystem path, and includes the API version.
+- Hardened health reporting so it exposes stateless-mode status and the API version without host filesystem paths.
 - Disabled credentialed CORS when wildcard origins are used. Production documentation now requires an exact origin.
-- Retained SQLite for MVP compatibility, while documenting its single-instance constraint and PostgreSQL migration boundary.
+- Removed SQLite and all assessment-history endpoints for the v0.5 anonymous, no-permanent-storage model.
 
 ### Frontend and UX
 
@@ -46,7 +52,7 @@ The repository remains a research demonstrator. The supplied source contains no 
 - Removed the obsolete Compose schema version and made frontend startup wait for backend health.
 - Added explicit local CORS configuration.
 - Changed the backend container to a non-root user, omitted tests from the runtime image, added a health check, and enabled trusted proxy-header handling for managed hosting.
-- Added a canonical root Render Blueprint with `backend` root directory, health check, persistent disk, pinned Python line, and externally supplied CORS value. The older backend-local file is retained only for compatibility and should not be treated as canonical.
+- Added a canonical root Render Blueprint with `backend` root directory, health check, pinned Python line, no persistent disk, and externally supplied CORS value.
 - Added a repository `.gitignore` covering secrets, databases, caches, environments, build output, and logs.
 - Added GitHub Actions jobs for backend tests, frontend lint/build, and Docker Compose builds with read-only default permissions.
 
@@ -74,4 +80,3 @@ The repository remains a research demonstrator. The supplied source contains no 
 - Architecture, deployment, repository diagrams and roadmap: delivered in `docs/`.
 - GitHub/Render/future CI preparation: delivered; live deployment was not performed.
 - Full paper equivalence: pending paper availability and traceability review; no unsupported claim is made.
-

@@ -71,5 +71,18 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+    font-synthesis: none;
   }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  aside, body > div > div > div.md\:hidden, .report-actions { display: none !important; }
+  main { padding: 0 !important; overflow: visible !important; }
+  body { background: white !important; color: black !important; font-size: 10pt; }
+  .report { max-width: none !important; }
+  .report section, .report .rounded-xl, .report table, .report h1, .report h2, .report h3 { break-inside: avoid; page-break-inside: avoid; }
+  .report * { box-shadow: none !important; color: black !important; }
+  .privacy-notice { border: 1px solid black !important; background: white !important; }
 }

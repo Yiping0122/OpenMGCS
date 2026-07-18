@@ -2,6 +2,23 @@
 
 All notable changes to the OpenMGCS project.
 
+## [0.5.0] — 2026-07-18
+
+### Added
+- Public frontend deployment placeholder and deployed backend endpoints
+- Anonymous no-permanent-server-storage assessment mode
+- Print-optimised current-session report with browser Save as PDF
+- Complete assessment JSON and evidence-summary CSV downloads
+- Human-readable Dashboard state and evidence labels
+- Percentage grade distribution, proportional bars, dominant grade and probability margin
+- Deterministic “Why this decision?” summaries and confidence explanations
+- Warning, skipped and limited pipeline status semantics
+- System-font typography, Unicode checks and Vercel SPA route rewrite
+
+### Removed
+- SQLite assessment/result persistence and assessment-history API endpoints
+- Browser `localStorage` report history
+
 ## [3.0.0] — 2025-07
 
 ### Added

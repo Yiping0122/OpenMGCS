@@ -1,148 +1,32 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import type { AssessmentResponse, ScenarioResult } from '../types/api'
+import type { AssessmentResponse } from '../types/api'
+import { assessmentJson, downloadText, evidenceCsv } from '../lib/report-export'
+import { confidenceExplanation, gradePercent, humanize, whyThisDecision } from '../lib/presentation'
 
-interface SavedAssessment {
-  id: string
-  timestamp: string
-  component_id: string
-  results: Record<string, ScenarioResult>
-}
+const PRIVACY_NOTICE = 'OpenMGCS v0.5 is an anonymous research demonstrator. Assessment inputs and reports are not permanently stored on the OpenMGCS server. Download or print your report before leaving the session.'
 
-function downloadJson(data: object, filename: string) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
-function downloadCsv(assessment: AssessmentResponse | SavedAssessment) {
-  const rows: string[] = []
-  rows.push('Scenario ID,Scenario Name,Admissibility,Grade A,Grade B,Grade C,Grade D,Grade E,Most Probable,Route,Intervention,Confidence Evidence,Confidence Model,Confidence Decision,Composite')
-  Object.entries(assessment.results).forEach(([key, r]) => {
-    rows.push([
-      key, r.scenario_name, r.admissibility.state,
-      r.grade_distribution.A, r.grade_distribution.B, r.grade_distribution.C,
-      r.grade_distribution.D, r.grade_distribution.E, r.grade_distribution.most_probable || '',
-      r.recommendation.route || '', r.recommendation.intervention_level || '',
-      r.confidence.evidence, r.confidence.model, r.confidence.decision,
-      r.confidence.composite !== null ? r.confidence.composite.toFixed(4) : '',
-    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-  })
-  const blob = new Blob([rows.join('\n')], { type: 'text/csv' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  const id = 'assessment_id' in assessment ? assessment.assessment_id : assessment.id
-  a.download = `assessment-${id}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+function readAssessment(): AssessmentResponse | null {
+  try { return JSON.parse(sessionStorage.getItem('lastAssessment') || 'null') } catch { return null }
 }
 
 export default function ReportPage() {
-  const [assessments, setAssessments] = useState<SavedAssessment[]>([])
-  const [current, setCurrent] = useState<AssessmentResponse | null>(null)
-
-  useEffect(() => {
-    // Load current assessment from session
-    const raw = sessionStorage.getItem('lastAssessment')
-    if (raw) {
-      try {
-        setCurrent(JSON.parse(raw))
-      } catch { /* ignore */ }
-    }
-    // Load history from localStorage
-    const history: SavedAssessment[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      if (k?.startsWith('assessment-')) {
-        try { history.push(JSON.parse(localStorage.getItem(k)!)) } catch { /* skip */ }
-      }
-    }
-    history.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-    setAssessments(history)
-  }, [])
-
-  const saveCurrent = () => {
-    if (!current) return
-    const saved: SavedAssessment = {
-      id: current.assessment_id,
-      timestamp: new Date().toISOString(),
-      component_id: current.component_id,
-      results: current.results,
-    }
-    localStorage.setItem(`assessment-${saved.id}`, JSON.stringify(saved))
-    setAssessments(prev => [saved, ...prev])
-  }
-
-  return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Assessment Reports</h1>
-          <p className="text-sm text-slate-500">Export and manage assessment results</p>
-        </div>
-      </div>
-
-      {/* Current Assessment */}
-      {current && (
-        <Card className="border-blue-200 bg-blue-50/30">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Current Assessment</CardTitle>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => downloadJson(current, `assessment-${current.assessment_id}.json`)}>
-                  ⬇ JSON
-                </Button>
-                <Button variant="outline" size="sm" onClick={() => downloadCsv(current)}>
-                  ⬇ CSV
-                </Button>
-                <Button size="sm" onClick={saveCurrent}>💾 Save to History</Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-sm text-slate-600 space-y-1">
-              <p><strong>ID:</strong> <code>{current.assessment_id}</code></p>
-              <p><strong>Component:</strong> {current.component_id}</p>
-              <p><strong>Status:</strong> <Badge>{current.status}</Badge></p>
-              <p><strong>Scenarios Evaluated:</strong> {Object.keys(current.results).length}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* History */}
-      <Card>
-        <CardHeader><CardTitle className="text-base">Assessment History ({assessments.length})</CardTitle></CardHeader>
-        <CardContent>
-          {assessments.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-8">No saved assessments. Run an assessment and save it to see it here.</p>
-          ) : (
-            <div className="space-y-3">
-              {assessments.map(a => (
-                <div key={a.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:border-slate-300 transition-colors">
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{a.component_id}</p>
-                    <p className="text-xs text-slate-500">
-                      {a.id} · {new Date(a.timestamp).toLocaleString()} · {Object.keys(a.results).length} scenarios
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => downloadJson(a, `assessment-${a.id}.json`)}>JSON</Button>
-                    <Button variant="ghost" size="sm" onClick={() => downloadCsv(a)}>CSV</Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  )
+  const [assessment] = useState(readAssessment)
+  if (!assessment) return <div className="mx-auto max-w-4xl py-20 text-center"><h1 className="text-2xl font-bold">No Current Report</h1><p className="text-slate-500">Reports are created from the current browser session. Run an assessment first.</p></div>
+  const downloadJson = () => downloadText(assessmentJson(assessment), `openmgcs-${assessment.assessment_id}.json`, 'application/json')
+  const downloadCsv = () => downloadText(evidenceCsv(assessment), `openmgcs-${assessment.assessment_id}-evidence.csv`, 'text/csv;charset=utf-8')
+  return <article className="report mx-auto max-w-5xl space-y-6">
+    <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-2xl font-bold">OpenMGCS Assessment Report</h1><p className="text-sm text-slate-500">Generated from the current decision session</p></div><div className="report-actions flex flex-wrap gap-2"><Button variant="outline" onClick={() => window.print()}>Print / Save as PDF</Button><Button variant="outline" onClick={downloadJson}>Download JSON</Button><Button variant="outline" onClick={downloadCsv}>Download CSV Evidence</Button></div></header>
+    <p className="privacy-notice rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">{PRIVACY_NOTICE}</p>
+    <Card><CardHeader><CardTitle>Assessment Metadata</CardTitle></CardHeader><CardContent><dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2"><dt>Assessment ID</dt><dd>{assessment.assessment_id}</dd><dt>Timestamp</dt><dd>{new Date(assessment.generated_at).toLocaleString()}</dd><dt>Component ID</dt><dd>{assessment.component_id}</dd><dt>Component type</dt><dd>{humanize(String(assessment.component.component_type))}</dd><dt>Original use</dt><dd>{humanize(String(assessment.component.original_use))}</dd><dt>Assessment pathway</dt><dd>{humanize(String(assessment.component.assessment_pathway))}</dd><dt>Software version</dt><dd>v{assessment.software_version}</dd><dt>Server persistence</dt><dd>None</dd></dl></CardContent></Card>
+    <Card><CardHeader><CardTitle>Evidence Summary</CardTitle></CardHeader><CardContent className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead><tr className="border-b">{['Feature','Value','Unit','Source','Reliability','State','Notes'].map(label => <th key={label} className="p-2">{label}</th>)}</tr></thead><tbody>{assessment.evidence.map(item => <tr key={item.evidence_id || item.feature_id} className="border-b"><td className="p-2">{item.feature_display_name || humanize(item.feature_id)}</td><td className="p-2">{item.value == null ? '—' : String(item.value)}</td><td className="p-2">{item.unit || '—'}</td><td className="p-2">{humanize(item.source_type)}</td><td className="p-2">{humanize(item.reliability_class)}</td><td className="p-2">{item.is_missing ? 'Not available' : 'Provided'}</td><td className="p-2">{item.notes || '—'}</td></tr>)}</tbody></table></CardContent></Card>
+    {Object.values(assessment.results).map(result => <section key={result.scenario_id} className="space-y-4">
+      <Card><CardHeader><CardTitle>{result.scenario_name}</CardTitle></CardHeader><CardContent><dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2"><dt>Target-use profile</dt><dd>{result.scenario_name}</dd><dt>Profile version</dt><dd>{result.profile_version}</dd><dt>Ruleset version</dt><dd>{result.ruleset_version}</dd><dt>Method</dt><dd>{humanize(result.method_name)} {result.method_version}</dd><dt>Configuration source</dt><dd>{result.configuration_source}</dd><dt>Execution timestamp</dt><dd>{new Date(result.executed_at).toLocaleString()}</dd></dl></CardContent></Card>
+      <Card><CardHeader><CardTitle>Decision Result</CardTitle></CardHeader><CardContent className="space-y-4"><p className="font-semibold">{humanize(result.admissibility.state)} for {result.scenario_name}</p>{result.grade_distribution ? <div><p>Dominant grade: <strong>{result.grade_distribution.most_probable}</strong> — margin {gradePercent(result.grade_distribution.probability_margin)}</p><table className="mt-2 w-full text-sm"><tbody>{(['A','B','C','D','E'] as const).map(grade => <tr key={grade}><th className="w-24 p-1 text-left">Grade {grade}</th><td className="p-1">{gradePercent(result.grade_distribution![grade])}</td><td className="w-2/3 p-1"><div className="h-3 bg-slate-200"><div className="h-full bg-black" style={{width: gradePercent(result.grade_distribution![grade])}} /></div></td></tr>)}</tbody></table></div> : <p className="rounded bg-amber-50 p-3">Grade estimation was not performed because mandatory evidence is missing.</p>}<dl className="grid gap-2 text-sm sm:grid-cols-2"><dt>Recommended reuse route</dt><dd>{result.recommendation.route_display_name || 'Decision deferred'}</dd><dt>Intervention level</dt><dd>{humanize(result.recommendation.intervention_level || 'not_applicable')}</dd><dt>Evidence confidence</dt><dd>{humanize(result.confidence.evidence)}</dd><dt>Model confidence</dt><dd>{humanize(result.confidence.model)}</dd><dt>Decision confidence</dt><dd>{humanize(result.confidence.decision)}</dd><dt>Composite confidence</dt><dd>{result.confidence.composite == null ? 'Not available' : `${Math.round(result.confidence.composite * 100)}% (indicative)`}</dd></dl><details><summary className="cursor-pointer font-medium">Confidence explanation</summary><p className="mt-2 text-sm">{confidenceExplanation(result)}</p></details></CardContent></Card>
+      <Card><CardHeader><CardTitle>Why this decision?</CardTitle></CardHeader><CardContent><p className="text-sm leading-6">{whyThisDecision(result)}</p></CardContent></Card>
+      <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader><CardTitle>Evidence and Interventions</CardTitle></CardHeader><CardContent className="text-sm"><h3 className="font-semibold">Required interventions</h3><ul className="list-disc pl-5">{result.recommendation.actions.map(item => <li key={item}>{humanize(item)}</li>)}</ul><h3 className="mt-3 font-semibold">Supporting evidence</h3><ul className="list-disc pl-5">{result.explanation.supporting.map(item => <li key={item}>{humanize(item)}</li>)}</ul><h3 className="mt-3 font-semibold">Limiting evidence</h3><ul className="list-disc pl-5">{result.explanation.limiting.map(item => <li key={item}>{humanize(item)}</li>)}</ul></CardContent></Card><Card><CardHeader><CardTitle>Rules and Missing Evidence</CardTitle></CardHeader><CardContent className="text-sm"><h3 className="font-semibold">Failed mandatory rules</h3><p>{result.admissibility.failed_rules.length ? result.admissibility.failed_rules.join(', ') : 'None'}</p><h3 className="mt-3 font-semibold">Missing evidence</h3><ul className="list-disc pl-5">{result.admissibility.missing_evidence.length ? result.admissibility.missing_evidence.map(item => <li key={item}>{humanize(item)}</li>) : <li className="list-none">None</li>}</ul></CardContent></Card></div>
+      <Card><CardHeader><CardTitle>Audit Information</CardTitle></CardHeader><CardContent><table className="w-full text-sm"><thead><tr><th className="p-2 text-left">Pipeline stage</th><th className="p-2 text-left">Status</th></tr></thead><tbody>{result.pipeline_steps.map(step => <tr key={step.step} className="border-t"><td className="p-2">{humanize(step.step)}</td><td className="p-2">{humanize(step.status)}</td></tr>)}</tbody></table></CardContent></Card>
+    </section>)}
+  </article>
 }

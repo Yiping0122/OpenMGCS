@@ -14,7 +14,7 @@ COPY decision_profiles/ ./decision_profiles/
 ENV PYTHONPATH=/app
 ENV PYTHONUNBUFFERED=1
 
-RUN useradd --create-home --uid 10001 openmgcs && mkdir -p /app/data && chown -R openmgcs:openmgcs /app
+RUN useradd --create-home --uid 10001 openmgcs && chown -R openmgcs:openmgcs /app
 USER openmgcs
 
 EXPOSE 8000

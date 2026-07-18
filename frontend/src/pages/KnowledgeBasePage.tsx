@@ -35,6 +35,16 @@ const SCENARIOS = [
     allowed_interventions: ['cleaning', 'surface_treatment', 'coatings', 're_cutting'],
     thresholds: { damage_max: 40 },
   },
+  {
+    id: 'cladding_reuse',
+    name: 'Concrete Panel — Cladding Reuse',
+    description: 'Evaluation of precast concrete panels for reuse as non-load-bearing cladding.',
+    version: '1.0',
+    status: 'published',
+    required_evidence: ['hazardous_material_status', 'fire_resistance', 'surface_damage', 'dimensional_tolerance'],
+    allowed_interventions: ['cleaning', 'repair', 'surface_treatment'],
+    thresholds: { fire_min: 30, dimensional_deviation_max: 15, residual_capacity_min: 30 },
+  },
 ]
 
 const EVIDENCE_TYPES = [
@@ -73,7 +83,7 @@ export default function KnowledgeBasePage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Knowledge Base</h1>
-        <p className="text-sm text-slate-500">Reference documentation for MGCS assessment scenarios, evidence types, and grading.</p>
+        <p className="text-sm text-slate-500">Reference documentation for MGCS assessment scenarios, evidence types, and A–E grading. Units and criteria may include %, W/m²K, CO₂, ≥ and ≤.</p>
       </div>
 
       <label htmlFor="knowledge-search" className="sr-only">Search the Knowledge Base</label>

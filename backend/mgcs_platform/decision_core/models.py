@@ -1,7 +1,7 @@
 """
 OpenMGCS Canonical Data Models (V2.0.0)
 
-Defines the contract between frontend, API, decision strategies, and persistence.
+Defines the contract between frontend, stateless API, and decision strategies.
 All models use Pydantic v2 for validation and serialization.
 
 Key changes from V1:
@@ -427,7 +427,7 @@ class PipelineStepRecord(BaseModel):
     """Immutable record of a single pipeline step execution."""
     step_name: PipelineStepName
     step_order: int
-    status: Literal["pending", "running", "completed", "failed", "skipped"] = "pending"
+    status: Literal["pending", "running", "completed", "completed_with_warning", "limited", "failed", "skipped"] = "pending"
     input_summary: Optional[Dict[str, Any]] = None
     output_summary: Optional[Dict[str, Any]] = None
     started_at: Optional[datetime] = None

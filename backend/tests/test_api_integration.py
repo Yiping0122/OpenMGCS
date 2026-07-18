@@ -154,6 +154,23 @@ class TestStrategiesEndpoint:
 # ─── Assessment ────────────────────────────────────────────────────
 
 class TestAssessEndpoint:
+    def test_complete_admissible_assessment_performs_grading(self, client, valid_component):
+        evidence = [
+            {"feature_id": "hazardous_material_status", "value": "not_detected", "source_type": "laboratory_test", "reliability_class": "high"},
+            {"feature_id": "fire_resistance", "value": 120, "unit": "min", "source_type": "certificate", "reliability_class": "high"},
+            {"feature_id": "surface_damage", "value": 2, "unit": "%", "source_type": "visual_inspection", "reliability_class": "medium"},
+            {"feature_id": "dimensional_tolerance", "value": 3, "unit": "mm", "source_type": "visual_inspection", "reliability_class": "medium"},
+            {"feature_id": "residual_capacity", "value": 95, "unit": "%", "source_type": "ndt", "reliability_class": "high"},
+            {"feature_id": "connection_damage", "value": "none", "source_type": "visual_inspection", "reliability_class": "medium"},
+        ]
+        response = client.post("/assess", json={"component": valid_component, "evidence": evidence, "scenarios": ["cladding_reuse"]})
+        assert response.status_code == 200
+        result = response.json()["results"]["cladding_reuse"]
+        assert result["admissibility"]["state"] in ("admissible", "conditional")
+        assert result["grade_distribution"] is not None
+        assert result["grade_distribution"]["most_probable"] in "ABCDE"
+        assert all(step["status"] == "completed" for step in result["pipeline_steps"])
+
     def test_assess_valid_payload(self, client, valid_component, valid_evidence):
         payload = {
             "assessment_id": "A-TEST-001",
@@ -253,6 +270,36 @@ class TestAssessEndpoint:
         assert "confidence_calculation" in step_names
         assert "audit_log" in step_names
 
+    def test_insufficient_evidence_skips_grading_and_limits_confidence(self, client, valid_component):
+        response = client.post("/assess", json={
+            "component": valid_component,
+            "evidence": [],
+            "scenarios": ["same_use_external_wall"],
+        })
+        assert response.status_code == 200
+        result = response.json()["results"]["same_use_external_wall"]
+        assert result["admissibility"]["state"] == "insufficient_evidence"
+        assert result["grade_distribution"] is None
+        statuses = {step["step"]: step["status"] for step in result["pipeline_steps"]}
+        assert statuses["evidence_validation"] == "completed_with_warning"
+        assert statuses["decision_strategy"] == "skipped"
+        assert statuses["confidence_calculation"] == "limited"
+
+    def test_assessment_is_not_retrievable_from_server(self, client, valid_component, valid_evidence):
+        assessment_id = "A-PRIVATE-001"
+        response = client.post("/assess", json={"assessment_id": assessment_id, "component": valid_component, "evidence": valid_evidence, "scenarios": ["cladding_reuse"]})
+        assert response.status_code == 200
+        assert response.json()["persistence"] == "none"
+        assert client.get(f"/assessments/{assessment_id}").status_code == 404
+        assert client.get("/assessments").status_code == 404
+
+    def test_logs_do_not_include_assessment_payload(self, client, valid_component, valid_evidence, caplog):
+        secret_note = "PRIVATE-PAYLOAD-MARKER"
+        evidence = [dict(valid_evidence[0], notes=secret_note)]
+        response = client.post("/assess", json={"component": valid_component, "evidence": evidence, "scenarios": ["cladding_reuse"]})
+        assert response.status_code == 200
+        assert secret_note not in caplog.text
+
 
 # ─── CORS ──────────────────────────────────────────────────────────
 
@@ -299,7 +346,8 @@ class TestEndToEnd:
             assert "admissibility" in result
             assert result["admissibility"]["state"] in ["admissible", "inadmissible", "conditional", "insufficient_evidence"]
             assert "grade_distribution" in result
-            assert "A" in result["grade_distribution"]
+            if result["grade_distribution"] is not None:
+                assert "A" in result["grade_distribution"]
             assert "recommendation" in result
             assert "route" in result["recommendation"]
             assert "explanation" in result

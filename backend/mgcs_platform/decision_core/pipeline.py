@@ -140,6 +140,13 @@ class AssessmentPipeline:
         step6.output_summary = {"composite": confidence.composite_index, "decision": confidence.decision.value}
         self.step_records.append(step6)
 
+        # Statuses describe the outcome of each stage, not merely invocation.
+        if not is_sufficient:
+            step1.status = "completed_with_warning"
+        if decision_output.grade_distribution is None:
+            step3.status = "skipped"
+            step6.status = "limited"
+
         # ── Step 7: Audit Log ──
         step7 = self._create_step(PipelineStepName.AUDIT_LOG, 7)
         audit = AuditRecord(
