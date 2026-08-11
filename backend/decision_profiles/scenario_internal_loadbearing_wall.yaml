@@ -194,7 +194,8 @@ prohibited_conditions:
   - condition_id: "PC-0022"
     description: "Residual capacity below 50% regardless of threshold"
     feature_id: residual_capacity
-    trigger_values: null
+    trigger_values: [50]
+    trigger_operator: "<"
     rationale: "Absolute floor below which structural reuse is infeasible."
 
 required_evidence:

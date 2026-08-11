@@ -6,6 +6,10 @@ The public MVP now operates in anonymous, no-permanent-server-storage mode. SQLi
 
 Dashboard/report semantics now distinguish completed, warning, skipped, and limited pipeline stages; hide A–E probabilities when grading was not performed; render percentages and proportional bars; humanize internal labels; explain confidence; and provide a deterministic “Why this decision?” narrative. System-font fallbacks, Unicode source text, responsive tables, print CSS, and Vercel SPA rewrites address Knowledge Base and direct-route rendering risks. Safari, Chrome, live Vercel, and mobile-device checks remain manual because those environments were not controlled in this review.
 
+## Internal Load-Bearing Wall consistency fix — 11 August 2026
+
+The prohibited condition `PC-0022` described an absolute residual-capacity floor below 50%, but its profile had no trigger value. The engine treated a prohibited condition with no trigger list as triggered whenever its feature existed; therefore every complete Internal Load-Bearing Wall assessment containing residual capacity was returned as inadmissible before mandatory rules ran. The profile now encodes `< 50%` explicitly, the engine ignores malformed trigger-less prohibitions rather than silently firing them, and all hard-gate outcomes are returned as structured rule results. Pipeline invariants reject inadmissible outcomes without a failed hard gate. Backend-provided grading status and skip reasons now drive Dashboard and Report wording.
+
 Review date: 17 July 2026  
 Scope: source snapshot supplied in `openmgcs/` (no Git metadata was present)
 

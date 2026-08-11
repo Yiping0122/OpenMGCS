@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import type { AssessmentResponse, ScenarioResult } from '../types/api'
-import { confidenceExplanation, gradePercent, humanize, whyThisDecision } from '../lib/presentation'
+import { confidenceExplanation, gradePercent, gradingSkipMessage, humanize, whyThisDecision } from '../lib/presentation'
 
 const GRADES = ['A', 'B', 'C', 'D', 'E'] as const
 const GRADE_DESCRIPTIONS: Record<string, string> = { A: 'Highest reuse potential', B: 'Good reuse potential', C: 'Conditional reuse potential', D: 'Limited reuse potential', E: 'Not suitable for the assessed reuse' }
@@ -14,7 +14,7 @@ function readAssessment(): AssessmentResponse | null {
 
 export function GradePanel({ result }: { result: ScenarioResult }) {
   const distribution = result.grade_distribution
-  if (!distribution) return <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Grade estimation was not performed because mandatory evidence is missing.</p>
+  if (result.grading_status === 'skipped' || !distribution) return <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">{gradingSkipMessage(result)}</p>
   const ranked = GRADES.map(grade => ({ grade, value: distribution[grade] })).sort((a, b) => b.value - a.value)
   return <div className="space-y-3">
     <div><p className="font-semibold">Dominant Grade: {distribution.most_probable}</p><p className="text-sm text-slate-600">{GRADE_DESCRIPTIONS[distribution.most_probable || '']}</p><p className="text-xs text-slate-500">Probability margin: {gradePercent(distribution.probability_margin)}</p></div>
@@ -46,6 +46,6 @@ export default function DashboardPage() {
       <Card><CardHeader><CardTitle>Confidence</CardTitle></CardHeader><CardContent className="space-y-2 text-sm"><dl className="grid grid-cols-2 gap-2"><dt>Evidence confidence</dt><dd>{humanize(result.confidence.evidence)}</dd><dt>Model confidence</dt><dd>{humanize(result.confidence.model)}</dd><dt>Decision confidence</dt><dd>{humanize(result.confidence.decision)}</dd><dt>Composite score</dt><dd>{result.confidence.composite == null ? 'Not available' : `${Math.round(result.confidence.composite * 100)}% (indicative)`}</dd></dl><details className="rounded bg-slate-50 p-3"><summary className="cursor-pointer font-medium">How confidence is constructed</summary><p className="mt-2">{confidenceExplanation(result)}</p></details></CardContent></Card>
       <Card><CardHeader><CardTitle>Pipeline Execution</CardTitle></CardHeader><CardContent><ul className="space-y-2">{result.pipeline_steps.map(step => <li key={step.step} className="flex justify-between gap-3 text-sm"><span>{humanize(step.step)}</span><Badge variant={step.status === 'completed' ? 'default' : 'outline'}>{humanize(step.status)}</Badge></li>)}</ul></CardContent></Card>
     </div>
-    <div className="grid gap-4 md:grid-cols-3">{[['Supporting Evidence', result.explanation.supporting], ['Limiting Evidence', result.explanation.limiting], ['Missing Evidence', result.admissibility.missing_evidence]].map(([title, items]) => <Card key={title as string}><CardHeader><CardTitle>{title as string}</CardTitle></CardHeader><CardContent><ul className="list-disc pl-5 text-sm">{(items as string[]).length ? (items as string[]).map(item => <li key={item}>{humanize(item)}</li>) : <li className="list-none text-slate-500">None</li>}</ul></CardContent></Card>)}</div>
+    <div className="grid gap-4 md:grid-cols-3">{[['Supporting Evidence', result.explanation.supporting], ['Limiting Evidence', result.admissibility.failed_mandatory_rules.length ? result.admissibility.failed_mandatory_rules.map(rule => rule.message || rule.rule_name) : result.explanation.limiting], ['Missing Evidence', result.admissibility.missing_evidence]].map(([title, items]) => <Card key={title as string}><CardHeader><CardTitle>{title as string}</CardTitle></CardHeader><CardContent><ul className="list-disc pl-5 text-sm">{(items as string[]).length ? (items as string[]).map(item => <li key={item}>{humanize(item)}</li>) : <li className="list-none text-slate-500">None</li>}</ul></CardContent></Card>)}</div>
   </div>
 }

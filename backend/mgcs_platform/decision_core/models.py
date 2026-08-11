@@ -441,11 +441,14 @@ class PipelineStepRecord(BaseModel):
 
 class RuleTrace(BaseModel):
     rule_id: str
+    rule_name: Optional[str] = None
     feature_id: str
+    unit: Optional[str] = None
     operator: str
     threshold: Any
     observed_value: Any
     result: Literal["passed", "failed", "conditional", "insufficient_evidence"]
+    criticality: Optional[str] = None
     message: Optional[str] = None
 
 

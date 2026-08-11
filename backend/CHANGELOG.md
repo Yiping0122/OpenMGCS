@@ -19,6 +19,11 @@ All notable changes to the OpenMGCS project.
 - SQLite assessment/result persistence and assessment-history API endpoints
 - Browser `localStorage` report history
 
+### Fixed
+- Internal Load-Bearing Wall absolute-floor condition now explicitly evaluates residual capacity `< 50%` instead of firing for every observed value
+- Inadmissible results now require and expose structured failed mandatory/prohibited rules
+- Grading skip reasons distinguish missing evidence from mandatory-rule failure
+
 ## [3.0.0] — 2025-07
 
 ### Added

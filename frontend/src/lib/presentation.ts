@@ -16,6 +16,12 @@ export function gradePercent(value: number): string {
   return `${Math.round(value * 100)}%`
 }
 
+export function gradingSkipMessage(result: ScenarioResult): string {
+  if (result.grading_skip_reason === 'missing_mandatory_evidence') return 'Grade estimation was not performed because mandatory evidence is missing.'
+  if (result.grading_skip_reason === 'mandatory_rule_failure') return `Grade estimation was not performed because one or more mandatory admissibility requirements were not satisfied for ${result.scenario_name} reuse.`
+  return 'Grade estimation was not performed because an explicit admissibility gate prevented grading.'
+}
+
 export function whyThisDecision(result: ScenarioResult): string {
   const state = result.admissibility.state
   const opening = state === 'admissible'
@@ -25,6 +31,13 @@ export function whyThisDecision(result: ScenarioResult): string {
       : state === 'insufficient_evidence'
         ? 'The decision is deferred because mandatory evidence is missing or does not meet the required reliability.'
         : `The component does not satisfy the mandatory requirements for ${result.scenario_name}.`
+  const failed = result.admissibility.failed_mandatory_rules
+  if (result.admissibility.state === 'inadmissible' && failed.length) {
+    const primary = failed[0].message || `${failed[0].rule_name} was not satisfied.`
+    const remaining = failed.length > 1 ? ` ${failed.length - 1} additional mandatory requirement${failed.length > 2 ? 's were' : ' was'} not satisfied.` : ''
+    const support = result.explanation.supporting[0] ? ` Supporting evidence such as ${humanize(result.explanation.supporting[0])} satisfies a relevant threshold, but the failed mandatory requirement prevents this reuse scenario.` : ''
+    return `The component is inadmissible for ${result.scenario_name} reuse because ${primary}${remaining}${support}`
+  }
   const grade = result.grade_distribution?.most_probable
     ? ` Grade ${result.grade_distribution.most_probable} is most probable based on the available evidence.` : ''
   const support = result.explanation.supporting[0] ? ` Strongest support: ${humanize(result.explanation.supporting[0])}.` : ''

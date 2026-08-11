@@ -105,6 +105,40 @@ async def run_assessment(request: AssessmentRequest):
             raise HTTPException(status_code=404, detail=f"Scenario {scenario_id} not found") from exc
         result = AssessmentPipeline().run(assessment_id, request.component, request.evidence, scenario)
         distribution = result.decision_output.grade_distribution
+        rule_results = [{
+            "rule_id": trace.rule_id,
+            "rule_name": trace.rule_name or trace.feature_id.replace("_", " ").title(),
+            "feature": trace.feature_id,
+            "actual_value": trace.observed_value,
+            "unit": trace.unit,
+            "operator": trace.operator,
+            "threshold_or_required_value": trace.threshold,
+            "passed": trace.result == "passed",
+            "result": trace.result,
+            "criticality": trace.criticality,
+            "message": trace.message,
+        } for trace in result.admissibility.rule_traces]
+        gate_rule_ids = {rule.rule_id for rule in scenario.mandatory_rules} | {condition.condition_id for condition in scenario.prohibited_conditions}
+        mandatory_rule_results = [item for item in rule_results if item["rule_id"] in gate_rule_ids]
+        failed_mandatory_rules = [item for item in mandatory_rule_results if item["result"] == "failed" and item["rule_id"] in result.admissibility.failed_rules]
+        if distribution is not None:
+            grading_status = "completed"
+            grading_skip_reason = None
+        elif result.admissibility.state.value == "insufficient_evidence":
+            grading_status = "skipped"
+            grading_skip_reason = "missing_mandatory_evidence"
+        elif result.admissibility.state.value == "inadmissible":
+            grading_status = "skipped"
+            grading_skip_reason = "mandatory_rule_failure"
+        else:
+            grading_status = "skipped"
+            grading_skip_reason = "explicit_admissibility_gate"
+        state_basis = {
+            "admissible": "all_mandatory_rules_passed",
+            "conditional": "conditional_intervention_required",
+            "inadmissible": "mandatory_rule_failure",
+            "insufficient_evidence": "missing_mandatory_evidence",
+        }[result.admissibility.state.value]
         results[scenario_id] = {
             "scenario_id": result.scenario_id,
             "scenario_name": result.scenario_display_name,
@@ -117,9 +151,14 @@ async def run_assessment(request: AssessmentRequest):
                 "state": result.admissibility.state.value,
                 "passed_rules": len(result.admissibility.passed_rules),
                 "failed_rules": result.admissibility.failed_rules,
+                "failed_mandatory_rules": failed_mandatory_rules,
+                "mandatory_rule_results": mandatory_rule_results,
                 "conditions": result.admissibility.conditions,
                 "missing_evidence": result.admissibility.missing_evidence,
             },
+            "grading_status": grading_status,
+            "grading_skip_reason": grading_skip_reason,
+            "decision_state_basis": state_basis,
             "grade_distribution": None if distribution is None else {
                 "A": distribution.A, "B": distribution.B, "C": distribution.C,
                 "D": distribution.D, "E": distribution.E,

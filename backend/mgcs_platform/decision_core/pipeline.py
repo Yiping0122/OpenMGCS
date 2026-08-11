@@ -89,12 +89,17 @@ class AssessmentPipeline:
         admissibility = self.admissibility_engine.evaluate(evidence_records, scenario)
 
         # Override if evidence insufficient
-        if not is_sufficient and admissibility.state not in (
-            AdmissibilityState.INADMISSIBLE,
-            AdmissibilityState.INSUFFICIENT_EVIDENCE,
-        ):
+        if not is_sufficient:
             admissibility.state = AdmissibilityState.INSUFFICIENT_EVIDENCE
-            admissibility.missing_evidence.extend(missing_items)
+            for item in missing_items:
+                if item not in admissibility.missing_evidence:
+                    admissibility.missing_evidence.append(item)
+
+        if admissibility.state == AdmissibilityState.INADMISSIBLE and not admissibility.failed_rules:
+            raise ValueError("Invariant violation: inadmissible assessment has no failed mandatory or prohibited rule")
+        if admissibility.state in (AdmissibilityState.INADMISSIBLE, AdmissibilityState.INSUFFICIENT_EVIDENCE):
+            if not admissibility.failed_rules and not admissibility.missing_evidence:
+                raise ValueError(f"Invariant violation: {admissibility.state.value} assessment has neither failed rules nor missing evidence")
 
         step2.status = "completed"
         step2.output_summary = {"state": admissibility.state.value, "passed": len(admissibility.passed_rules), "failed": len(admissibility.failed_rules)}
