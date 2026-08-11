@@ -76,7 +76,7 @@ const FEATURES: FeatureDef[] = [
   },
 ]
 
-const SOURCES = ['visual_inspection', 'ndt', 'laboratory_test', 'certificate', 'maintenance_record', 'inferred', 'user_estimate']
+const SOURCES = ['visual_inspection', 'ndt', 'laboratory_test', 'certificate', 'maintenance_record', 'inferred', 'user_estimate', 'unknown']
 const RELIABILITIES = ['high', 'medium', 'low', 'unknown']
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -87,6 +87,7 @@ const SOURCE_LABELS: Record<string, string> = {
   maintenance_record: 'Maintenance Record',
   inferred: 'Inferred',
   user_estimate: 'User Estimate',
+  unknown: 'Unknown / Not Specified',
 }
 
 // ─── Evidence State ────────────────────────────────────────────────
@@ -102,23 +103,38 @@ interface EvidenceState {
   is_missing: boolean
 }
 
-function createInitialEvidence(): EvidenceState[] {
-  return FEATURES.map(f => ({
+interface AssessmentPrefill {
+  benchmark_case_id: string
+  benchmark_scenario_id: string
+  notice: string
+  component: { component_id: string; assessment_pathway: 'in_situ' | 'ex_situ'; original_use: string; age_years: number }
+  evidence: Array<Partial<EvidenceState> & Pick<EvidenceState, 'feature_id' | 'value'>>
+}
+
+function readAssessmentPrefill(): AssessmentPrefill | null {
+  try { return JSON.parse(sessionStorage.getItem('assessmentPrefill') || 'null') } catch { return null }
+}
+
+function createInitialEvidence(prefill: AssessmentPrefill | null = null): EvidenceState[] {
+  return FEATURES.map(f => {
+    const loaded = prefill?.evidence.find(item => item.feature_id === f.id)
+    return {
     feature_id: f.id,
     feature_display_name: f.name,
-    value: null,
+    value: loaded?.value ?? null,
     unit: f.unit || null,
-    source_type: f.defaultSource,
-    reliability_class: f.defaultReliability,
-    notes: '',
-    is_missing: true,
-  }))
+    source_type: loaded?.source_type ?? f.defaultSource,
+    reliability_class: loaded?.reliability_class ?? f.defaultReliability,
+    notes: loaded?.notes ?? '',
+    is_missing: loaded ? false : true,
+  }})
 }
 
 // ─── Component ─────────────────────────────────────────────────────
 
 export default function AssessmentPage() {
   const navigate = useNavigate()
+  const [prefill] = useState(readAssessmentPrefill)
   const [step, setStep] = useState(1)
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([])
   const [selectedScenarios, setSelectedScenarios] = useState<string[]>([])
@@ -128,14 +144,14 @@ export default function AssessmentPage() {
   const [apiErrorType, setApiErrorType] = useState<string>('')
   const [scenariosLoading, setScenariosLoading] = useState(true)
 
-  const [component, setComponent] = useState({
+  const [component, setComponent] = useState(() => prefill?.component ?? {
     component_id: 'PCP-0001',
     assessment_pathway: 'ex_situ' as 'in_situ' | 'ex_situ',
     original_use: 'external_wall',
     age_years: 25,
   })
 
-  const [evidence, setEvidence] = useState<EvidenceState[]>(createInitialEvidence)
+  const [evidence, setEvidence] = useState<EvidenceState[]>(() => createInitialEvidence(prefill))
   const [validationErrors, setValidationErrors] = useState<string[]>([])
 
   // Health check on mount
@@ -254,6 +270,7 @@ export default function AssessmentPage() {
         <StepIndicator />
       </div>
       <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">OpenMGCS v0.5 is an anonymous research demonstrator. Assessment inputs and reports are not permanently stored on the OpenMGCS server. Download or print your report before leaving the session.</p>
+      {prefill && <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950">{prefill.notice} Loaded context: {prefill.benchmark_scenario_id}. The benchmark scenarios are explanatory models; select an implemented assessment profile in Step 3 to run the main workflow.</p>}
 
       {/* API Status */}
       {apiHealthy === false && (

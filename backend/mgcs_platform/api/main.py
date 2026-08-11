@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from mgcs_platform.decision_core.feature_catalog import FEATURE_CATALOG
+from mgcs_platform.decision_core.case_studies import load_case_study
 from mgcs_platform.decision_core.models import AssessmentRequest
 from mgcs_platform.decision_core.pipeline import AssessmentPipeline
 from mgcs_platform.decision_core.scenario_loader import ScenarioLoader
@@ -89,6 +90,20 @@ async def get_scenario(scenario_id: str):
 async def list_strategies():
     from mgcs_platform.decision_core.decision_strategies.registry import StrategyRegistry
     return {"strategies": StrategyRegistry.list_strategies()}
+
+
+@app.get("/case-studies")
+async def list_case_studies():
+    case = load_case_study("CASE-01")
+    return {"case_studies": [{"case_id": case["case_id"], "title": case["title"], "status": case["status"], "message": case["message"]}]}
+
+
+@app.get("/case-studies/{case_id}")
+async def get_case_study(case_id: str):
+    try:
+        return load_case_study(case_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.post("/assess")

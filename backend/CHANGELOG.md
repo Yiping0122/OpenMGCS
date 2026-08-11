@@ -5,6 +5,7 @@ All notable changes to the OpenMGCS project.
 ## [0.5.0] — 2026-07-18
 
 ### Added
+- Case 01 scenario-sensitive Bayesian benchmark with frozen U1/U2 parameters, API endpoints, comparison UI, technical expansion and assessment prefill
 - Public frontend deployment placeholder and deployed backend endpoints
 - Anonymous no-permanent-server-storage assessment mode
 - Print-optimised current-session report with browser Save as PDF

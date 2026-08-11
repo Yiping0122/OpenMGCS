@@ -1,0 +1,57 @@
+{
+  "case_id": "CASE-01",
+  "title": "Scenario-Sensitive Reuse Grading of a Precast Concrete Wall Panel",
+  "status": "Validated Benchmark",
+  "message": "Same component. Same observed evidence. Different reuse context. Different probabilistic classification.",
+  "component": {
+    "component_id": "PCP-0101",
+    "component_type": "precast_concrete_wall_panel",
+    "display_name": "Recovered Precast Concrete Wall Panel",
+    "original_use": "external_wall",
+    "assessment_pathway": "ex_situ"
+  },
+  "evidence": {
+    "F1": {"feature_id": "residual_capacity", "name": "Residual load-bearing capacity", "value": 82, "unit": "%"},
+    "F2": {"feature_id": "carbonation_depth", "name": "Carbonation depth", "value": 7, "unit": "mm"},
+    "F3": {"feature_id": "thermal_performance", "name": "Thermal value", "value": 0.32, "unit": "W/m²K"},
+    "F4": {"feature_id": "fire_resistance", "name": "Fire resistance", "value": 110, "unit": "min"},
+    "F5": {"feature_id": "surface_damage", "name": "Surface damage", "value": 12, "unit": "%"}
+  },
+  "grades": ["A", "B", "C", "D", "E"],
+  "scenarios": {
+    "U1": {
+      "scenario_id": "U1",
+      "name": "Commercial Exterior Wall",
+      "interpretation": "Higher structural and performance requirements.",
+      "priors": {"A": 0.15, "B": 0.25, "C": 0.30, "D": 0.20, "E": 0.10},
+      "likelihood_matrix": {
+        "F1": {"A": 0.004, "B": 0.11, "C": 0.07, "D": 0.01, "E": 0.00},
+        "F2": {"A": 0.8, "B": 0.6, "C": 0.4, "D": 0.2, "E": 0.1},
+        "F3": {"A": 0.7, "B": 0.9, "C": 0.5, "D": 0.3, "E": 0.1},
+        "F4": {"A": 0.9, "B": 0.8, "C": 0.6, "D": 0.3, "E": 0.0},
+        "F5": {"A": 0.6, "B": 0.8, "C": 0.7, "D": 0.5, "E": 0.3}
+      },
+      "expected_evidence": 0.01146744,
+      "expected_posterior": {"A": 0.015822188736108488, "B": 0.8287813147485402, "C": 0.15382683493438812, "D": 0.0015696615809631441, "E": 0.0},
+      "expected_dominant_grade": "B",
+      "expected_dominant_probability": 0.82878
+    },
+    "U2": {
+      "scenario_id": "U2",
+      "name": "Warehouse Interior Wall",
+      "interpretation": "More permissive functional requirements than U1.",
+      "priors": {"A": 0.05, "B": 0.20, "C": 0.50, "D": 0.20, "E": 0.05},
+      "likelihood_matrix": {
+        "F1": {"A": 0.7, "B": 0.9, "C": 0.8, "D": 0.4, "E": 0.1},
+        "F2": {"A": 0.6, "B": 0.7, "C": 0.6, "D": 0.3, "E": 0.1},
+        "F3": {"A": 0.5, "B": 0.7, "C": 0.6, "D": 0.4, "E": 0.2},
+        "F4": {"A": 0.6, "B": 0.5, "C": 0.7, "D": 0.5, "E": 0.1},
+        "F5": {"A": 0.5, "B": 0.6, "C": 0.7, "D": 0.6, "E": 0.4}
+      },
+      "expected_evidence": 0.103054,
+      "expected_posterior": {"A": 0.03056649911696781, "B": 0.2567585925825296, "C": 0.6846895802200788, "D": 0.027946513478370572, "E": 0.00003881460205329247},
+      "expected_dominant_grade": "C",
+      "expected_dominant_probability": 0.6847
+    }
+  }
+}

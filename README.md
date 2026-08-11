@@ -12,6 +12,14 @@ OpenMGCS is an open-source research demonstrator for evidence-aware, explainable
 - Produces recommendations, explanations, confidence, and a seven-stage audit record.
 - Returns an anonymous assessment result without permanent server-side storage.
 
+## Case Studies
+
+Case 01, **Scenario-Sensitive Reuse Grading of a Precast Concrete Wall Panel**, demonstrates that identical measured evidence can produce different probabilistic classifications under different target-use contexts. Its frozen priors and likelihood matrices are stored as a reproducible validated benchmark; the application calculates joint likelihoods, evidence terms, and posterior distributions rather than storing final percentages as the result.
+
+The authoritative matrix-derived evidence terms are `P(F|U1) = 0.01146744` and `P(F|U2) = 0.103054`. Displayed joint likelihoods and percentages may be rounded, but benchmark calculations retain the original matrix precision.
+
+Case 01 is explanatory and does not replace the main assessment workflow or its versioned decision profiles.
+
 ## Public deployment
 
 - Frontend: `<VERCEL_PRODUCTION_URL — insert after confirming the production project>`
@@ -82,6 +90,8 @@ The same checks run in GitHub Actions. Generated caches, databases, secrets, env
 | `GET` | `/scenarios` | Scenario summaries |
 | `GET` | `/scenarios/{id}` | Scenario detail |
 | `GET` | `/strategies` | Registered strategies |
+| `GET` | `/case-studies` | Available reproducible benchmarks |
+| `GET` | `/case-studies/{id}` | Frozen parameters and calculated benchmark results |
 | `POST` | `/assess` | Calculate and immediately return an assessment |
 
 ## Configuration

@@ -7,6 +7,7 @@ const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: '📊' },
   { path: '/report', label: 'Report', icon: '📄' },
   { path: '/knowledge', label: 'Knowledge Base', icon: '📚' },
+  { path: '/case-studies', label: 'Case Studies', icon: '🧭' },
   { path: '/about', label: 'About', icon: 'ℹ️' },
 ]
 

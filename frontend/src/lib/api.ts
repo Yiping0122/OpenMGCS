@@ -1,4 +1,5 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
+import type { CaseStudy } from '../types/case-study'
 
 interface ApiError {
   detail?: string
@@ -78,6 +79,7 @@ export const api = {
   health: (): Promise<HealthStatus> => fetchJson('/health'),
   scenarios: () => fetchJson<{ scenarios: any[] }>('/scenarios'),
   strategies: () => fetchJson<{ strategies: any[] }>('/strategies'),
+  caseStudy: (caseId: string): Promise<CaseStudy> => fetchJson(`/case-studies/${caseId}`),
   assess: (body: any) => fetchJson<any>('/assess', { method: 'POST', body: JSON.stringify(body) }),
 }
 

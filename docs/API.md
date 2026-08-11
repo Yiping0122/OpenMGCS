@@ -9,6 +9,8 @@ The live, version-matched OpenAPI schema is served at `/openapi.json` with Swagg
 | `GET` | `/scenarios` | Active scenario summaries |
 | `GET` | `/scenarios/{id}` | Scenario metadata and evidence requirements |
 | `GET` | `/strategies` | Registered decision strategies |
+| `GET` | `/case-studies` | Case-study summaries |
+| `GET` | `/case-studies/{id}` | Frozen benchmark inputs and reproducibly calculated results |
 | `POST` | `/assess` | Validate, calculate, audit, and immediately return an assessment |
 
 ## Assessment contract
@@ -38,3 +40,7 @@ Missing evidence should be omitted or represented with `is_missing: true` and `v
 ```
 
 Validation failures return 422. Unknown scenarios return 404. The API returns a result per scenario with admissibility, posterior grade distribution (only when grading is permitted), recommendation, explanation, confidence, and pipeline-step audit summaries. There are no assessment-history or report-storage endpoints in v0.5.
+
+## Case-study benchmarks
+
+Case-study endpoints are read-only public parameter sets. Case 01 keeps its five observations fixed while calculating separate scenario-conditioned Bayesian posteriors for U1 and U2 from each scenario's priors and likelihood matrix. These benchmark calculations do not mutate or bypass `/assess`.

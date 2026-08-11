@@ -6,6 +6,8 @@ import DashboardPage from './pages/DashboardPage'
 import ReportPage from './pages/ReportPage'
 import KnowledgeBasePage from './pages/KnowledgeBasePage'
 import AboutPage from './pages/AboutPage'
+import CaseStudiesPage from './pages/CaseStudiesPage'
+import CaseStudy01Page from './pages/CaseStudy01Page'
 
 function App() {
   return (
@@ -16,6 +18,8 @@ function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/report" element={<ReportPage />} />
         <Route path="/knowledge" element={<KnowledgeBasePage />} />
+        <Route path="/case-studies" element={<CaseStudiesPage />} />
+        <Route path="/case-studies/case-01" element={<CaseStudy01Page />} />
         <Route path="/about" element={<AboutPage />} />
       </Routes>
     </Layout>
